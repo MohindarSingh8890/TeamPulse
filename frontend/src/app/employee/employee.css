@@ -105,3 +105,20 @@ h1 {
 .btn-delete:hover {
   background: #c82333;
 }
+
+.employee-container { max-width: 1100px; padding: 0; font-family: 'DM Sans', sans-serif; }
+.employee-container h1 { text-align: left; font-family: 'Plus Jakarta Sans', sans-serif; font-size: clamp(28px,4vw,38px); letter-spacing: -1.5px; color: var(--ink); margin-bottom: 6px; }
+.employee-container .subtitle { text-align: left; color: var(--muted); }
+.employee-form { background: #fff; border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--shadow); padding: 24px; }
+.employee-form h2, .employee-list h2 { font-family: 'Plus Jakarta Sans', sans-serif; color: var(--ink); }
+.employee-form form { display: grid; grid-template-columns: 1fr 1fr 1fr auto; gap: 12px; }
+.employee-form input { border: 1px solid var(--line); border-radius: 10px; background: var(--surface-soft); }
+.employee-form button { border-radius: 10px; background: var(--brand); font-weight: 700; }
+.employee-list { overflow-x: auto; border: 1px solid var(--line); border-radius: 16px; background: #fff; box-shadow: var(--shadow); }
+.employee-list h2 { padding: 6px 20px; }
+.employee-list table { min-width: 650px; }
+.employee-list th, .employee-list td { border-color: var(--line); padding: 14px 16px; }
+.employee-list th { background: #f7f8fc; color: var(--muted); font-size: 12px; letter-spacing: .05em; text-transform: uppercase; }
+.employee-list tr:hover td { background: #fbfcff; }
+.employee-list .btn-delete { border-radius: 8px; font-weight: 700; }
+@media (max-width: 800px) { .employee-form form { grid-template-columns: 1fr; } }

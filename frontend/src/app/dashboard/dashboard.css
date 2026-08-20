@@ -182,3 +182,23 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* Refined dashboard cards */
+.dashboard h1, .projects-container h1, .tasks-container h1, .employee-container h1 { font-family: 'Plus Jakarta Sans', sans-serif; font-size: clamp(28px, 4vw, 38px); letter-spacing: -1.6px; color: var(--ink); }
+.dashboard-header { padding: 8px 0 20px; margin-bottom: 18px; }
+.subtitle { font-size: 15px; color: var(--muted); }
+.refresh-btn { padding: 11px 16px; border-radius: 11px; background: var(--ink); font-weight: 700; box-shadow: 0 8px 18px rgba(24,34,53,.15); }
+.refresh-btn:hover:not(:disabled) { background: var(--brand); transform: translateY(-1px); }
+.stats-grid { gap: 16px; }
+.stat-card { position: relative; overflow: hidden; text-align: left; border: 1px solid var(--line); border-top: 1px solid var(--line); border-radius: 16px; padding: 20px; box-shadow: var(--shadow); }
+.stat-card::after { content: ''; position: absolute; inset: auto -24px -28px auto; width: 105px; height: 105px; border-radius: 50%; background: rgba(99,91,255,.08); }
+.stat-card:hover { transform: translateY(-5px); box-shadow: 0 22px 40px rgba(32,41,70,.13); }
+.stat-card.primary { border-top: 1px solid var(--line); background: linear-gradient(135deg, #fff, #f4f2ff); }
+.stat-card.warning { border-top: 1px solid var(--line); background: linear-gradient(135deg, #fff, #fff8ec); }
+.stat-card.success { border-top: 1px solid var(--line); background: linear-gradient(135deg, #fff, #effcf8); }
+.stat-card.info { border-top: 1px solid var(--line); background: linear-gradient(135deg, #fff, #eff9ff); }
+.stat-icon { font-size: 23px; margin-bottom: 16px; }
+.stat-value { margin: 0 0 3px; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 30px; color: var(--ink); }
+.stat-label { font-size: 13px; font-weight: 700; color: var(--muted); }
+.chart-container { border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow); padding: 22px; }
+.chart-container h2 { margin: 0 0 22px; font-family: 'Plus Jakarta Sans', sans-serif; color: var(--ink); }

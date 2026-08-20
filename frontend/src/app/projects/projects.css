@@ -176,3 +176,27 @@
   color: #7f8c8d;
   font-style: italic;
 }
+
+.projects-container h1 { margin-bottom: 6px; }
+.project-form, .employee-form, .task-form { border: 1px solid var(--line); border-radius: 18px; background: rgba(255,255,255,.94); box-shadow: var(--shadow); padding: 24px; }
+.section-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 18px; }
+.section-heading h2 { margin: 3px 0 0; color: var(--ink); font-family: 'Plus Jakarta Sans', sans-serif; font-size: 20px; }
+.eyebrow { color: var(--brand); font-size: 11px; font-weight: 800; letter-spacing: .11em; text-transform: uppercase; }
+.project-form form { display: grid; grid-template-columns: 1fr 1.35fr auto; align-items: start; gap: 12px; }
+.project-form input, .project-form textarea, .employee-form input { min-height: 46px; border: 1px solid var(--line); border-radius: 10px; padding: 11px 13px; background: var(--surface-soft); }
+.project-form textarea { min-height: 46px; height: 46px; }
+.project-form input:focus, .project-form textarea:focus, .employee-form input:focus { border-color: var(--brand); background: #fff; outline: 0; box-shadow: 0 0 0 4px rgba(99,91,255,.1); }
+.project-form button, .employee-form button { min-height: 46px; padding: 10px 17px; border-radius: 10px; background: var(--brand); font-weight: 700; }
+.project-form button:hover:not(:disabled), .employee-form button:hover:not(:disabled) { background: var(--brand-dark); transform: translateY(-1px); }
+.btn-secondary { min-height: auto !important; background: #eef0ff !important; color: var(--brand) !important; }
+.project-cards { grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 16px; }
+.project-card { border: 1px solid var(--line); border-radius: 16px; padding: 21px; box-shadow: 0 8px 20px rgba(32,41,70,.05); }
+.project-card:hover { border-color: #c9c6ff; box-shadow: var(--shadow); transform: translateY(-4px); }
+.project-card h3 { font-family: 'Plus Jakarta Sans', sans-serif; color: var(--ink); margin-bottom: 8px; }
+.project-card p { min-height: 40px; color: var(--muted); font-size: 14px; line-height: 1.45; }
+.project-meta { border-top: 1px solid var(--line); padding-top: 13px; color: var(--muted); }
+.project-actions { display: flex; gap: 8px; margin-top: 16px; }
+.btn-edit, .btn-delete, .btn-remove, .btn-assign { border-radius: 8px; font-weight: 700; }
+.btn-edit { border: 1px solid #d9d6ff; background: #f0efff; color: var(--brand); padding: 5px 10px; font-size: 12px; cursor: pointer; }
+.btn-delete { border-color: #f6c6ca; background: #fff5f5; color: var(--danger); }
+@media (max-width: 780px) { .project-form form { grid-template-columns: 1fr; } }

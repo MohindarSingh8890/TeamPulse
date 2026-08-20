@@ -1,22 +1,21 @@
 const pool = require("../config/db");
-const { emitToProject } = require("../utils/socketManager");
+const { emitToProject, emitToUser } = require("../utils/socketManager");
 const { analyzeTask } = require("../services/aiService");
 
 // @desc    Get all tasks for the owner's projects
 // @route   GET /api/tasks
 const getTasks = async (req, res) => {
     try {
-        const ownerId = req.user.role === "owner" ? req.user.id : req.user.owner_id;
-
+        const isOwner = req.user.role === "owner";
         const result = await pool.query(
             `SELECT t.*, p.name AS project_name,
                     u.name AS assigned_to_name
              FROM tasks t
              JOIN projects p ON p.id = t.project_id
              LEFT JOIN users u ON u.id = t.assigned_to
-             WHERE p.owner_id = $1
+             WHERE p.owner_id = $1 ${isOwner ? "" : "AND t.assigned_to = $2"}
              ORDER BY t.id`,
-            [ownerId]
+            isOwner ? [req.user.id] : [req.user.owner_id, req.user.id]
         );
 
         res.json(result.rows);
@@ -58,9 +57,13 @@ const getProjectTasks = async (req, res) => {
         const ownerId = req.user.role === "owner" ? req.user.id : req.user.owner_id;
 
         // Verify project belongs to owner
+        const isOwner = req.user.role === "owner";
         const projectCheck = await pool.query(
-            "SELECT * FROM projects WHERE id = $1 AND owner_id = $2",
-            [id, ownerId]
+            isOwner
+                ? "SELECT * FROM projects WHERE id = $1 AND owner_id = $2"
+                : `SELECT p.* FROM projects p JOIN project_members pm ON pm.project_id = p.id
+                   WHERE p.id = $1 AND p.owner_id = $2 AND pm.user_id = $3`,
+            isOwner ? [id, ownerId] : [id, ownerId, req.user.id]
         );
 
         if (projectCheck.rows.length === 0) {
@@ -71,9 +74,9 @@ const getProjectTasks = async (req, res) => {
             `SELECT t.*, u.name AS assigned_to_name
              FROM tasks t
              LEFT JOIN users u ON u.id = t.assigned_to
-             WHERE t.project_id = $1
+             WHERE t.project_id = $1 ${isOwner ? "" : "AND t.assigned_to = $2"}
              ORDER BY t.id`,
-            [id]
+            isOwner ? [id] : [id, req.user.id]
         );
 
         res.json(result.rows);
@@ -131,6 +134,7 @@ const createTask = async (req, res) => {
 
         // Emit real-time event to all project members
         emitToProject(projectId, "taskCreated", result.rows[0]);
+        emitToUser(result.rows[0].assigned_to, "taskCreated", result.rows[0]);
 
         res.status(201).json(result.rows[0]);
 
@@ -163,7 +167,7 @@ const updateTask = async (req, res) => {
         const projectId = taskCheck.rows[0].project_id;
 
         // If assignedTo is provided, verify the user is a member of this project
-        if (assignedTo !== undefined) {
+        if (assignedTo !== undefined && assignedTo !== null && assignedTo !== "") {
             const memberCheck = await pool.query(
                 `SELECT * FROM project_members
                  WHERE project_id = $1 AND user_id = $2 AND owner_id = $3`,
@@ -202,7 +206,7 @@ const updateTask = async (req, res) => {
 
         if (assignedTo !== undefined) {
             updates.push(`assigned_to = $${paramIndex++}`);
-            values.push(assignedTo);
+            values.push(assignedTo || null);
         }
 
         if (updates.length === 0) {
@@ -221,6 +225,10 @@ const updateTask = async (req, res) => {
 
         // Emit real-time event to all project members
         emitToProject(projectId, "taskUpdated", result.rows[0]);
+        emitToUser(result.rows[0].assigned_to, "taskUpdated", result.rows[0]);
+        if (taskCheck.rows[0].assigned_to !== result.rows[0].assigned_to) {
+            emitToUser(taskCheck.rows[0].assigned_to, "taskDeleted", { id: Number(id) });
+        }
 
         res.json(result.rows[0]);
 
@@ -267,6 +275,7 @@ const updateTaskStatus = async (req, res) => {
 
         // Emit real-time event to all project members
         emitToProject(taskCheck.rows[0].project_id, "taskStatusChanged", result.rows[0]);
+        emitToUser(result.rows[0].assigned_to, "taskStatusChanged", result.rows[0]);
 
         res.json(result.rows[0]);
 
@@ -297,6 +306,7 @@ const deleteTask = async (req, res) => {
 
         // Emit real-time event to all project members
         emitToProject(result.rows[0].project_id, "taskDeleted", { id });
+        emitToUser(result.rows[0].assigned_to, "taskDeleted", { id: Number(id) });
 
         res.json({ message: "Task deleted successfully", task: result.rows[0] });
 

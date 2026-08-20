@@ -24,15 +24,15 @@ export class TaskService {
     return this.http.get<any[]>(`http://localhost:5000/api/projects/${projectId}/tasks`);
   }
 
-  createTask(title: string, description: string, projectId: number, assignedTo?: number): Observable<any> {
-    const body: any = { title, description, projectId };
-    if (assignedTo) body.assignedTo = assignedTo;
+  createTask(title: string, description: string, projectId: number, status = 'todo', assignedTo?: number): Observable<any> {
+    const body: any = { title, description, projectId, status };
+    if (assignedTo !== undefined && assignedTo !== null) body.assignedTo = assignedTo;
     return this.http.post<any>(this.apiUrl, body);
   }
 
-  updateTask(id: number, title: string, description: string, status: string, assignedTo?: number): Observable<any> {
+  updateTask(id: number, title: string, description: string, status: string, assignedTo?: number | null): Observable<any> {
     const body: any = { title, description, status };
-    if (assignedTo) body.assignedTo = assignedTo;
+    if (assignedTo !== undefined) body.assignedTo = assignedTo;
     return this.http.put<any>(`${this.apiUrl}/${id}`, body);
   }
 

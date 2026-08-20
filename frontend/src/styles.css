@@ -1,1 +1,30 @@
-/* You can add global styles to this file, and also import other style files */
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap');
+
+:root {
+  --ink: #182235;
+  --muted: #6d7890;
+  --surface: #ffffff;
+  --surface-soft: #f5f7fb;
+  --line: #e7ebf3;
+  --brand: #635bff;
+  --brand-dark: #4f46e5;
+  --teal: #0ea5a4;
+  --danger: #e5484d;
+  --shadow: 0 18px 45px rgba(32, 41, 70, .08);
+}
+
+* { box-sizing: border-box; }
+
+html { min-height: 100%; background: #f5f7fb; }
+
+body {
+  min-width: 320px;
+  margin: 0;
+  color: var(--ink);
+  background: radial-gradient(circle at 10% -10%, #e8e6ff 0, transparent 32rem), #f5f7fb;
+  font-family: 'DM Sans', Arial, sans-serif;
+}
+
+button, input, textarea, select { font: inherit; }
+button { transition: transform .18s ease, box-shadow .18s ease, background .18s ease; }
+button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 3px solid rgba(99, 91, 255, .27); outline-offset: 2px; }

@@ -5,17 +5,15 @@ const { emitToProject } = require("../utils/socketManager");
 // @route   GET /api/projects
 const getProjects = async (req, res) => {
     try {
-        // Determine owner context
-        const ownerId = req.user.role === "owner" ? req.user.id : req.user.owner_id;
-
+        const isOwner = req.user.role === "owner";
         const result = await pool.query(
             `SELECT p.*,
                     (SELECT COUNT(*) FROM project_members pm WHERE pm.project_id = p.id) AS member_count,
                     (SELECT COUNT(*) FROM tasks t WHERE t.project_id = p.id) AS task_count
              FROM projects p
-             WHERE p.owner_id = $1
+             ${isOwner ? "WHERE p.owner_id = $1" : "JOIN project_members pm ON pm.project_id = p.id WHERE pm.user_id = $1"}
              ORDER BY p.id`,
-            [ownerId]
+            [req.user.id]
         );
 
         res.json(result.rows);
@@ -33,13 +31,14 @@ const getProject = async (req, res) => {
         const { id } = req.params;
         const ownerId = req.user.role === "owner" ? req.user.id : req.user.owner_id;
 
+        const isOwner = req.user.role === "owner";
         const result = await pool.query(
             `SELECT p.*,
                     (SELECT COUNT(*) FROM project_members pm WHERE pm.project_id = p.id) AS member_count,
                     (SELECT COUNT(*) FROM tasks t WHERE t.project_id = p.id) AS task_count
              FROM projects p
-             WHERE p.id = $1 AND p.owner_id = $2`,
-            [id, ownerId]
+             ${isOwner ? "WHERE p.id = $1 AND p.owner_id = $2" : "JOIN project_members pm ON pm.project_id = p.id WHERE p.id = $1 AND p.owner_id = $2 AND pm.user_id = $3"}`,
+            isOwner ? [id, ownerId] : [id, ownerId, req.user.id]
         );
 
         if (result.rows.length === 0) {

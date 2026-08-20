@@ -15,6 +15,7 @@ export class SocketService {
 
   private socket: Socket | null = null;
   private connected = false;
+  private projectRooms = new Set<number>();
 
   // Event subjects
   private taskCreatedSubject = new Subject<any>();
@@ -60,6 +61,7 @@ export class SocketService {
     this.socket.on('connect', () => {
       console.log('🔌 Socket.io connected');
       this.connected = true;
+      this.projectRooms.forEach(projectId => this.socket?.emit('joinProject', projectId));
     });
 
     this.socket.on('disconnect', () => {
@@ -84,6 +86,7 @@ export class SocketService {
    * Join a project room to receive real-time updates
    */
   joinProject(projectId: number): void {
+    this.projectRooms.add(projectId);
     if (this.socket && this.connected) {
       this.socket.emit('joinProject', projectId);
     }
@@ -93,6 +96,7 @@ export class SocketService {
    * Leave a project room
    */
   leaveProject(projectId: number): void {
+    this.projectRooms.delete(projectId);
     if (this.socket && this.connected) {
       this.socket.emit('leaveProject', projectId);
     }
@@ -106,6 +110,7 @@ export class SocketService {
       this.socket.disconnect();
       this.socket = null;
       this.connected = false;
+      this.projectRooms.clear();
     }
   }
 }

@@ -25,6 +25,7 @@ export class TasksComponent implements OnInit, OnDestroy {
   errorMessage: string = '';
   successMessage: string = '';
   isOwner: boolean = false;
+  editingTaskId: number | null = null;
 
   // Kanban columns
   todoTasks: any[] = [];
@@ -60,7 +61,7 @@ export class TasksComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.loadProjects();
     this.loadTasks();
-    this.loadMembers();
+    if (this.isOwner) this.loadMembers();
     this.setupSocketListeners();
   }
 
@@ -75,7 +76,9 @@ export class TasksComponent implements OnInit, OnDestroy {
     // Task created
     this.subscriptions.push(
       this.socketService.taskCreated$.subscribe((task: any) => {
-        this.tasks.push(task);
+        if (!this.tasks.some(existingTask => existingTask.id === task.id)) {
+          this.tasks.push(task);
+        }
         this.updateKanban();
         this.successMessage = `New task "${task.title}" added in real-time!`;
         setTimeout(() => this.successMessage = '', 3000);
@@ -116,7 +119,9 @@ export class TasksComponent implements OnInit, OnDestroy {
     this.subscriptions.push(
       this.socketService.commentAdded$.subscribe((comment: any) => {
         if (this.selectedTask && comment.task_id === this.selectedTask.id) {
-          this.taskComments.push(comment);
+          if (!this.taskComments.some(existingComment => existingComment.id === comment.id)) {
+            this.taskComments.push(comment);
+          }
         }
       })
     );
@@ -130,7 +135,7 @@ export class TasksComponent implements OnInit, OnDestroy {
   }
 
   loadProjects(): void {
-    this.projectService.getProjects().subscribe({
+    (this.isOwner ? this.projectService.getProjects() : this.projectService.getMyProjects()).subscribe({
       next: (data) => {
         this.projects = data;
         // Join all project rooms for real-time updates
@@ -144,7 +149,7 @@ export class TasksComponent implements OnInit, OnDestroy {
 
   loadTasks(): void {
     this.loadingData = true;
-    this.taskService.getTasks().subscribe({
+    (this.isOwner ? this.taskService.getTasks() : this.taskService.getMyTasks()).subscribe({
       next: (data) => {
         this.tasks = data;
         this.updateKanban();
@@ -185,12 +190,19 @@ export class TasksComponent implements OnInit, OnDestroy {
     this.errorMessage = '';
     this.successMessage = '';
 
-    const { title, description, projectId, assignedTo } = this.taskForm.value;
+    const { title, description, projectId, assignedTo, status } = this.taskForm.value;
 
-    this.taskService.createTask(title, description, projectId, assignedTo || undefined).subscribe({
+    const taskRequest = this.editingTaskId
+      ? this.taskService.updateTask(this.editingTaskId, title, description, status, assignedTo ? Number(assignedTo) : null)
+      : this.taskService.createTask(title, description, Number(projectId), status, assignedTo ? Number(assignedTo) : undefined);
+
+    taskRequest.subscribe({
       next: (task) => {
         this.loading = false;
-        this.successMessage = `Task created! AI analysis: ${task.category} / ${task.priority}`;
+        this.successMessage = this.editingTaskId
+          ? `Task "${task.title}" updated successfully.`
+          : `Task created! AI analysis: ${task.category} / ${task.priority}`;
+        this.editingTaskId = null;
         this.taskForm.reset({ status: 'todo' });
         this.loadTasks();
       },
@@ -281,6 +293,27 @@ export class TasksComponent implements OnInit, OnDestroy {
         }
       });
     }
+  }
+
+  editTask(task: any): void {
+    this.editingTaskId = task.id;
+    this.taskForm.patchValue({
+      title: task.title,
+      description: task.description || '',
+      projectId: String(task.project_id),
+      assignedTo: task.assigned_to ? String(task.assigned_to) : '',
+      status: task.status
+    });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  cancelTaskEdit(): void {
+    this.editingTaskId = null;
+    this.taskForm.reset({ status: 'todo', projectId: '', assignedTo: '' });
+  }
+
+  canDeleteComment(comment: any): boolean {
+    return this.isOwner || comment.user_id === this.authService.getCurrentUser()?.id;
   }
 
   getProjectName(projectId: number): string {

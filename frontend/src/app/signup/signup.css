@@ -84,3 +84,12 @@
   font-size: 14px;
   text-align: center;
 }
+
+.auth-container { min-height: 100vh; padding: 32px 16px; background: radial-gradient(circle at top left, #e4e1ff, transparent 34rem), linear-gradient(135deg, #f8faff, #f3f0ff); }
+.auth-card { border: 1px solid rgba(255,255,255,.9); border-radius: 22px; padding: 40px; box-shadow: 0 25px 60px rgba(53,47,110,.14); }
+.auth-card h1 { font-family: 'Plus Jakarta Sans', sans-serif; color: var(--ink); letter-spacing: -1px; }
+.auth-card h2 { color: var(--brand); font-size: 17px; font-weight: 700; }
+.auth-card input { border: 1px solid var(--line); border-radius: 10px; padding: 13px; background: var(--surface-soft); }
+.auth-card input:focus { border-color: var(--brand); outline: 0; background: #fff; box-shadow: 0 0 0 4px rgba(99,91,255,.1); }
+.auth-card button { border-radius: 10px; background: linear-gradient(135deg, var(--brand), #827bff); font-weight: 700; box-shadow: 0 10px 20px rgba(99,91,255,.2); }
+.auth-card button:hover:not(:disabled) { transform: translateY(-1px); }

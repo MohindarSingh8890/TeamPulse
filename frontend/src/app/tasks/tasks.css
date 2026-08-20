@@ -387,3 +387,32 @@ h1 {
     grid-template-columns: 1fr;
   }
 }
+
+.tasks-container { max-width: 1440px; padding: 0; }
+.tasks-container h1 { font-family: 'Plus Jakarta Sans', sans-serif; font-size: clamp(28px,4vw,38px); letter-spacing: -1.6px; color: var(--ink); }
+.task-form { border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--shadow); padding: 24px; }
+.task-form form { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.task-form input, .task-form textarea, .task-form select { border: 1px solid var(--line); border-radius: 10px; background: var(--surface-soft); color: var(--ink); }
+.task-form input:focus, .task-form textarea:focus, .task-form select:focus { border-color: var(--brand); background: #fff; outline: 0; box-shadow: 0 0 0 4px rgba(99,91,255,.1); }
+.task-form button { border-radius: 10px; background: linear-gradient(135deg, var(--brand), #7c74ff); box-shadow: 0 9px 18px rgba(99,91,255,.2); }
+.task-form button:hover:not(:disabled) { background: linear-gradient(135deg, var(--brand-dark), var(--brand)); transform: translateY(-1px); }
+.ai-hint { display: inline-flex; margin: 14px 0 0; padding: 7px 10px; border-radius: 8px; background: #f1f0ff; color: var(--brand); font-weight: 600; }
+.kanban-board { gap: 16px; }
+.kanban-column { border: 1px solid var(--line); border-radius: 16px; padding: 12px; min-height: 390px; }
+.kanban-header { margin-bottom: 12px; padding: 11px 13px; }
+.kanban-header h3 { font-family: 'Plus Jakarta Sans', sans-serif; }
+.kanban-card { border: 1px solid #edf0f5; border-left: 3px solid var(--brand); border-radius: 12px; padding: 14px; box-shadow: 0 5px 13px rgba(32,41,70,.05); }
+.kanban-card:hover { box-shadow: 0 10px 22px rgba(32,41,70,.1); }
+.card-title { font-size: 15px; color: var(--ink); }
+.badge { border-radius: 999px; padding: 4px 8px; }
+.card-summary { background: #f7f8fc; color: var(--muted); line-height: 1.4; }
+.card-footer { padding-top: 8px; border-top: 1px solid var(--line); }
+.btn-move, .btn-comment, .btn-edit, .btn-delete { border-radius: 8px; font-weight: 700; }
+.btn-move { background: #f0efff; border-color: #d9d6ff; color: var(--brand); }
+.btn-move:hover { background: var(--brand); }
+.btn-comment { background: #fdf2ff; border-color: #f0c7fc; color: #a126b6; }
+.btn-edit { padding: 5px 10px; }
+.modal { border-radius: 18px; box-shadow: 0 25px 70px rgba(24,34,53,.25); }
+.modal-header, .modal-footer { background: #fbfcff; }
+.btn-add-comment { border-radius: 9px; background: var(--brand); font-weight: 700; }
+@media (max-width: 700px) { .task-form form { grid-template-columns: 1fr; } .task-form textarea { grid-column: auto; } }

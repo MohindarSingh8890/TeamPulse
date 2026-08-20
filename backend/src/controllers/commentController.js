@@ -4,7 +4,7 @@
 // =============================================
 
 const pool = require("../config/db");
-const { emitToProject } = require("../utils/socketManager");
+const { emitToProject, emitToUser } = require("../utils/socketManager");
 
 // @desc    Get all comments for a task
 // @route   GET /api/tasks/:taskId/comments
@@ -12,13 +12,14 @@ const getTaskComments = async (req, res) => {
     try {
         const { taskId } = req.params;
         const ownerId = req.user.role === "owner" ? req.user.id : req.user.owner_id;
+        const isOwner = req.user.role === "owner";
 
         // Verify task belongs to owner's project
         const taskCheck = await pool.query(
             `SELECT t.* FROM tasks t
              JOIN projects p ON p.id = t.project_id
-             WHERE t.id = $1 AND p.owner_id = $2`,
-            [taskId, ownerId]
+             WHERE t.id = $1 AND p.owner_id = $2 ${isOwner ? "" : "AND t.assigned_to = $3"}`,
+            isOwner ? [taskId, ownerId] : [taskId, ownerId, req.user.id]
         );
 
         if (taskCheck.rows.length === 0) {
@@ -50,6 +51,7 @@ const addComment = async (req, res) => {
         const { content } = req.body;
         const userId = req.user.id;
         const ownerId = req.user.role === "owner" ? req.user.id : req.user.owner_id;
+        const isOwner = req.user.role === "owner";
 
         if (!content || content.trim() === "") {
             return res.status(400).json({ message: "Comment content is required" });
@@ -59,8 +61,8 @@ const addComment = async (req, res) => {
         const taskCheck = await pool.query(
             `SELECT t.* FROM tasks t
              JOIN projects p ON p.id = t.project_id
-             WHERE t.id = $1 AND p.owner_id = $2`,
-            [taskId, ownerId]
+             WHERE t.id = $1 AND p.owner_id = $2 ${isOwner ? "" : "AND t.assigned_to = $3"}`,
+            isOwner ? [taskId, ownerId] : [taskId, ownerId, req.user.id]
         );
 
         if (taskCheck.rows.length === 0) {
@@ -87,6 +89,7 @@ const addComment = async (req, res) => {
 
         // Emit real-time event to all project members
         emitToProject(taskCheck.rows[0].project_id, "commentAdded", comment);
+        emitToUser(taskCheck.rows[0].assigned_to, "commentAdded", comment);
 
         res.status(201).json(comment);
 
@@ -106,7 +109,7 @@ const deleteComment = async (req, res) => {
 
         // Verify comment exists and user has permission
         const commentCheck = await pool.query(
-            `SELECT c.*, t.project_id FROM comments c
+            `SELECT c.*, t.project_id, t.assigned_to FROM comments c
              JOIN tasks t ON t.id = c.task_id
              JOIN projects p ON p.id = t.project_id
              WHERE c.id = $1 AND (c.user_id = $2 OR p.owner_id = $3)`,
@@ -124,6 +127,7 @@ const deleteComment = async (req, res) => {
 
         // Emit real-time event
         emitToProject(commentCheck.rows[0].project_id, "commentDeleted", { id: parseInt(id) });
+        emitToUser(commentCheck.rows[0].assigned_to, "commentDeleted", { id: parseInt(id) });
 
         res.json({ message: "Comment deleted successfully", comment: result.rows[0] });
 

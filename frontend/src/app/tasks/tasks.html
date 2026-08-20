@@ -9,8 +9,17 @@
     <div class="alert alert-success">{{ successMessage }}</div>
   }
 
-  <div class="task-form">
-    <h2>Create New Task</h2>
+  @if (isOwner) {
+    <div class="task-form">
+    <div class="section-heading">
+      <div>
+        <span class="eyebrow">{{ editingTaskId ? 'Editing task' : 'Plan the next move' }}</span>
+        <h2>{{ editingTaskId ? 'Update task' : 'Create a new task' }}</h2>
+      </div>
+      @if (editingTaskId) {
+        <button type="button" class="btn-secondary" (click)="cancelTaskEdit()">Cancel</button>
+      }
+    </div>
     <form [formGroup]="taskForm" (ngSubmit)="onSubmit()">
       <select formControlName="projectId" [disabled]="projects.length === 0">
         <option value="">Select Project</option>
@@ -34,11 +43,12 @@
         <option value="done">Done</option>
       </select>
       <button type="submit" [disabled]="taskForm.invalid || loading">
-        {{ loading ? 'Creating...' : 'Create Task' }}
+        {{ loading ? 'Saving...' : (editingTaskId ? 'Save changes' : 'Create task') }}
       </button>
     </form>
     <p class="ai-hint">🤖 AI will automatically analyze your task and suggest category, priority & summary</p>
-  </div>
+    </div>
+  }
 
   @if (loadingData) {
     <p class="empty">Loading tasks...</p>
@@ -70,6 +80,7 @@
                 <button class="btn-move" (click)="updateTaskStatus(task, 'in progress')">▶ Start</button>
                 <button class="btn-comment" (click)="openTaskComments(task)">💬 Comments</button>
                 @if (isOwner) {
+                  <button class="btn-edit" (click)="editTask(task)">Edit</button>
                   <button class="btn-delete" (click)="deleteTask(task.id)">🗑</button>
                 }
               </div>

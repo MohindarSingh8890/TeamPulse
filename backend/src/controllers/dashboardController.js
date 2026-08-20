@@ -8,10 +8,15 @@ const getStats = async (req, res) => {
         // Determine owner context
         const ownerId = req.user.role === "owner" ? req.user.id : req.user.owner_id;
 
-        // Total projects owned by this owner
+        const isOwner = req.user.role === "owner";
+        const userId = req.user.id;
+
+        // Owners see their workspace totals; employees see only assigned projects and tasks.
         const projectsResult = await pool.query(
-            "SELECT COUNT(*) FROM projects WHERE owner_id = $1",
-            [ownerId]
+            isOwner
+                ? "SELECT COUNT(*) FROM projects WHERE owner_id = $1"
+                : "SELECT COUNT(*) FROM project_members WHERE user_id = $1",
+            [isOwner ? ownerId : userId]
         );
 
         // Total tasks, pending tasks, and completed tasks across this owner's projects
@@ -22,15 +27,17 @@ const getStats = async (req, res) => {
                 COUNT(CASE WHEN status != 'done' THEN 1 END)::int AS pending
              FROM tasks t
              JOIN projects p ON p.id = t.project_id
-             WHERE p.owner_id = $1`,
-            [ownerId]
+             WHERE p.owner_id = $1 ${isOwner ? "" : "AND t.assigned_to = $2"}`,
+            isOwner ? [ownerId] : [ownerId, userId]
         );
 
         // Total employees assigned to this owner
-        const employeesResult = await pool.query(
-            "SELECT COUNT(*)::int FROM users WHERE owner_id = $1 AND role = 'employee'",
-            [ownerId]
-        );
+        const employeesResult = isOwner
+            ? await pool.query(
+                "SELECT COUNT(*)::int FROM users WHERE owner_id = $1 AND role = 'employee'",
+                [ownerId]
+            )
+            : { rows: [{ count: 0 }] };
 
         res.json({
             totalProjects: parseInt(projectsResult.rows[0].count, 10),

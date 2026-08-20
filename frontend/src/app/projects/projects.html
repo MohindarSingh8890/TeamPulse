@@ -9,16 +9,26 @@
     <div class="alert alert-success">{{ successMessage }}</div>
   }
 
-  <div class="project-form">
-    <h2>Create New Project</h2>
+  @if (isOwner) {
+    <div class="project-form">
+    <div class="section-heading">
+      <div>
+        <span class="eyebrow">{{ editingProjectId ? 'Editing workspace' : 'Organize your work' }}</span>
+        <h2>{{ editingProjectId ? 'Update project' : 'Create a new project' }}</h2>
+      </div>
+      @if (editingProjectId) {
+        <button type="button" class="btn-secondary" (click)="cancelProjectEdit()">Cancel</button>
+      }
+    </div>
     <form [formGroup]="projectForm" (ngSubmit)="onSubmit()">
       <input type="text" placeholder="Project Name" formControlName="name">
       <textarea placeholder="Description" formControlName="description"></textarea>
       <button type="submit" [disabled]="projectForm.invalid || loading">
-        {{ loading ? 'Creating...' : 'Create Project' }}
+        {{ loading ? 'Saving...' : (editingProjectId ? 'Save changes' : 'Create project') }}
       </button>
     </form>
-  </div>
+    </div>
+  }
 
   <div class="project-list">
     <h2>Your Projects ({{ projects.length }})</h2>
@@ -35,6 +45,13 @@
               <span class="meta-item">👥 {{ project.member_count || 0 }} members</span>
               <span class="meta-item">✅ {{ project.task_count || 0 }} tasks</span>
             </div>
+
+            @if (isOwner) {
+              <div class="project-actions" (click)="$event.stopPropagation()">
+                <button type="button" class="btn-edit" (click)="editProject(project, $event)">Edit</button>
+                <button type="button" class="btn-delete" (click)="deleteProject(project, $event)">Delete</button>
+              </div>
+            }
 
             @if (isOwner && selectedProjectId === project.id) {
               <div class="project-details" (click)="$event.stopPropagation()">

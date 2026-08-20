@@ -21,6 +21,7 @@ export class ProjectsComponent implements OnInit {
   errorMessage: string = '';
   successMessage: string = '';
   isOwner: boolean = false;
+  editingProjectId: number | null = null;
 
   // Bound to the member select dropdown via ngModel
   memberSelectValue: any = '';
@@ -45,7 +46,7 @@ export class ProjectsComponent implements OnInit {
   }
 
   loadProjects(): void {
-    this.projectService.getProjects().subscribe({
+    (this.isOwner ? this.projectService.getProjects() : this.projectService.getMyProjects()).subscribe({
       next: (data) => {
         this.projects = data;
       },
@@ -78,10 +79,15 @@ export class ProjectsComponent implements OnInit {
 
     const { name, description } = this.projectForm.value;
 
-    this.projectService.createProject(name, description).subscribe({
+    const projectRequest = this.editingProjectId
+      ? this.projectService.updateProject(this.editingProjectId, name, description)
+      : this.projectService.createProject(name, description);
+
+    projectRequest.subscribe({
       next: () => {
         this.loading = false;
-        this.successMessage = 'Project created successfully!';
+        this.successMessage = this.editingProjectId ? 'Project updated successfully!' : 'Project created successfully!';
+        this.editingProjectId = null;
         this.projectForm.reset();
         this.loadProjects();
       },
@@ -136,6 +142,35 @@ export class ProjectsComponent implements OnInit {
         }
       });
     }
+  }
+
+  editProject(project: any, event: Event): void {
+    event.stopPropagation();
+    this.editingProjectId = project.id;
+    this.projectForm.patchValue({ name: project.name, description: project.description || '' });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  cancelProjectEdit(): void {
+    this.editingProjectId = null;
+    this.projectForm.reset();
+  }
+
+  deleteProject(project: any, event: Event): void {
+    event.stopPropagation();
+    if (!confirm(`Delete "${project.name}" and all of its tasks?`)) return;
+
+    this.projectService.deleteProject(project.id).subscribe({
+      next: () => {
+        if (this.selectedProjectId === project.id) {
+          this.selectedProjectId = null;
+          this.projectMembers = [];
+        }
+        this.successMessage = 'Project deleted successfully.';
+        this.loadProjects();
+      },
+      error: (error) => this.errorMessage = error.error?.message || 'Failed to delete project'
+    });
   }
 
   /** Returns members NOT yet assigned to the selected project */
