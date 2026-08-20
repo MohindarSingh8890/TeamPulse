@@ -43,4 +43,17 @@ export class TaskService {
   deleteTask(id: number): Observable<any> {
     return this.http.delete<any>(`${this.apiUrl}/${id}`);
   }
+
+  // Comment methods
+  getTaskComments(taskId: number): Observable<any[]> {
+    return this.http.get<any[]>(`${this.apiUrl}/${taskId}/comments`);
+  }
+
+  addComment(taskId: number, content: string): Observable<any> {
+    return this.http.post<any>(`${this.apiUrl}/${taskId}/comments`, { content });
+  }
+
+  deleteComment(commentId: number): Observable<any> {
+    return this.http.delete<any>(`http://localhost:5000/api/comments/${commentId}`);
+  }
 }

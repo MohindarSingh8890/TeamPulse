@@ -1,0 +1,47 @@
+<div #sceneRoot class="scene-root" [attr.data-state]="state" [attr.data-typing]="typing">
+  <svg class="scene-svg" viewBox="0 0 800 600" role="img" aria-label="Four friendly TeamPulse characters reacting to the sign-in form">
+    <defs>
+      <linearGradient id="wash" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#faf6ff"/><stop offset="1" stop-color="#e9dcff"/></linearGradient>
+      <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="12" stdDeviation="10" flood-color="#5a3678" flood-opacity=".18"/></filter>
+    </defs>
+    <rect width="800" height="600" rx="42" fill="url(#wash)"/>
+    <circle class="confetti c1" cx="112" cy="94" r="7"/><circle class="confetti c2" cx="706" cy="120" r="6"/><path class="confetti c3" d="M667 466l8-13 8 13-8 13z"/>
+
+    <!-- Zig is the eager, long-legged lookout. -->
+    <g class="monster zig" filter="url(#shadow)">
+      <g class="zig-legs"><path d="M205 370 L235 510"/><path d="M277 370 L337 510"/></g>
+      <rect class="zig-body" x="104" y="162" width="220" height="105" rx="52"/>
+      <g class="zig-mouth"><rect x="132" y="189" width="164" height="50" rx="25" fill="#fff"/><path d="M160 190v48M194 190v48M228 190v48M262 190v48"/></g>
+      <g class="eyes zig-eyes"><ellipse cx="203" cy="151" rx="28" ry="31"/><ellipse cx="264" cy="151" rx="28" ry="31"/><circle class="pupil" cx="207" cy="154" r="13"/><circle class="pupil" cx="268" cy="154" r="13"/></g>
+      <g class="zig-arms"><g class="arm-rig left"><path class="arm" d="M129 252 Q76 292 112 343"/><circle class="hand" cx="112" cy="343" r="15"/></g><g class="arm-rig right"><path class="arm" d="M299 252 Q350 286 329 335"/><circle class="hand" cx="329" cy="335" r="15"/></g></g>
+    </g>
+
+    <!-- Luna is the warm cyclops in the back. -->
+    <g class="monster luna" filter="url(#shadow)">
+      <path class="luna-leg left" d="M452 468v75"/><path class="luna-leg right" d="M570 468v75"/>
+      <path class="luna-body" d="M409 512V276c0-97 71-154 158-154s155 60 155 154v236z"/>
+      <g class="luna-eye"><circle cx="565" cy="265" r="51" fill="#fff"/><circle class="pupil" cx="578" cy="266" r="23"/><circle class="shine" cx="587" cy="256" r="7"/></g>
+      <path class="luna-mouth" d="M558 345q20 28 40 0"/><path class="luna-tooth" d="M564 344v12M583 344v12"/>
+      <g class="luna-arms"><g class="arm-rig left"><path class="arm" d="M434 363q-54 28-37 82"/><circle class="hand" cx="397" cy="445" r="17"/></g><g class="arm-rig right"><path class="arm" d="M697 367q52 25 37 80"/><circle class="hand" cx="734" cy="447" r="17"/></g></g>
+    </g>
+
+    <!-- Puff is calm and observant. -->
+    <g class="monster puff" filter="url(#shadow)">
+      <path class="puff-leg left" d="M177 464v90"/><path class="puff-leg right" d="M270 464v90"/>
+      <path class="puff-body" d="M116 442q-32-9-21-39-24-23 2-50-13-38 27-49 7-37 43-34 24-29 55-4 31-18 55 8 34-1 42 31 35 20 13 53 21 34-15 52 4 36-38 40-21 31-55 5-34 23-59-5-37 14-48-22z"/>
+      <g class="eyes puff-eyes"><ellipse cx="179" cy="350" rx="29" ry="31"/><ellipse cx="248" cy="350" rx="29" ry="31"/><circle class="pupil" cx="184" cy="353" r="13"/><circle class="pupil" cx="253" cy="353" r="13"/></g>
+      <ellipse class="puff-mouth" cx="216" cy="405" rx="18" ry="12"/>
+      <g class="puff-arms"><g class="arm-rig left"><path class="arm" d="M125 407q-48 17-31 65"/><circle class="hand" cx="94" cy="472" r="15"/></g><g class="arm-rig right"><path class="arm" d="M304 406q50 17 34 62"/><circle class="hand" cx="338" cy="468" r="15"/></g></g>
+    </g>
+
+    <!-- Bloop is the comic, energetic front character. -->
+    <g class="monster bloop" filter="url(#shadow)">
+      <path class="bloop-leg left" d="M430 481v74"/><path class="bloop-leg right" d="M519 481v74"/>
+      <circle class="bloop-body" cx="475" cy="401" r="105"/>
+      <g class="eyes bloop-eyes"><ellipse cx="433" cy="370" rx="31" ry="33"/><ellipse cx="510" cy="370" rx="31" ry="33"/><circle class="pupil" cx="439" cy="374" r="14"/><circle class="pupil" cx="516" cy="374" r="14"/></g>
+      <ellipse class="bloop-mouth" cx="474" cy="430" rx="30" ry="35"/><path class="bloop-tooth" d="M462 402v13M478 402v13"/>
+      <g class="bloop-arms"><g class="arm-rig left"><path class="arm" d="M389 426q-50 22-38 74"/><circle class="hand" cx="351" cy="500" r="16"/></g><g class="arm-rig right"><path class="arm" d="M562 426q52 20 40 71"/><circle class="hand" cx="602" cy="497" r="16"/></g></g>
+    </g>
+    <path class="ground" d="M92 555h617"/>
+  </svg>
+</div>

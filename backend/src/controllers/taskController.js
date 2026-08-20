@@ -1,5 +1,6 @@
 const pool = require("../config/db");
 const { emitToProject } = require("../utils/socketManager");
+const { analyzeTask } = require("../services/aiService");
 
 // @desc    Get all tasks for the owner's projects
 // @route   GET /api/tasks
@@ -117,11 +118,15 @@ const createTask = async (req, res) => {
             }
         }
 
+        // Call AI service to analyze the task (category, priority, summary)
+        const aiResult = await analyzeTask(title, description || "");
+
         const result = await pool.query(
-            `INSERT INTO tasks (title, description, status, project_id, assigned_to, created_by)
-             VALUES ($1, $2, $3, $4, $5, $6)
+            `INSERT INTO tasks (title, description, status, project_id, assigned_to, created_by, category, priority, ai_summary)
+             VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
              RETURNING *`,
-            [title, description || "", status || "todo", projectId, assignedTo || null, ownerId]
+            [title, description || "", status || "todo", projectId, assignedTo || null, ownerId,
+             aiResult.category, aiResult.priority, aiResult.summary]
         );
 
         // Emit real-time event to all project members

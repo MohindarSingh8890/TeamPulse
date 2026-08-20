@@ -9,6 +9,7 @@ const authRoutes = require("./routes/authRoutes");
 const projectRoutes = require("./routes/projectRoutes");
 const taskRoutes = require("./routes/taskRoutes");
 const dashboardRoutes = require("./routes/dashboardRoutes");
+const commentRoutes = require("./routes/commentRoutes");
 
 const app = express();
 
@@ -35,6 +36,7 @@ app.use("/api/employees", employeeRoutes);
 app.use("/api/projects", projectRoutes);
 app.use("/api/tasks", taskRoutes);
 app.use("/api/dashboard", dashboardRoutes);
+app.use("/api", commentRoutes);
 
 // Global error handler
 app.use((err, req, res, next) => {

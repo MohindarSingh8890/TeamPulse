@@ -30,55 +30,154 @@
       }
       <select formControlName="status">
         <option value="todo">To Do</option>
-        <option value="inprogress">In Progress</option>
+        <option value="in progress">In Progress</option>
         <option value="done">Done</option>
       </select>
       <button type="submit" [disabled]="taskForm.invalid || loading">
         {{ loading ? 'Creating...' : 'Create Task' }}
       </button>
     </form>
+    <p class="ai-hint">🤖 AI will automatically analyze your task and suggest category, priority & summary</p>
   </div>
 
-  <div class="task-list">
-    <h2>All Tasks ({{ tasks.length }})</h2>
-
-    @if (loadingData) {
-      <p class="empty">Loading tasks...</p>
-    } @else if (tasks.length === 0) {
-      <p class="empty">No tasks yet. Create your first task above.</p>
-    } @else {
-      <table class="tasks-table">
-        <thead>
-          <tr>
-            <th>ID</th>
-            <th>Title</th>
-            <th>Project</th>
-            <th>Status</th>
-            <th>Assigned To</th>
-            <th>Actions</th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (task of tasks; track task.id) {
-            <tr>
-              <td>{{ task.id }}</td>
-              <td>{{ task.title }}</td>
-              <td>{{ getProjectName(task.project_id) }}</td>
-              <td>
-                <span class="status-badge status-{{ task.status }}">
-                  {{ task.status }}
-                </span>
-              </td>
-              <td>{{ task.assigned_to_name || (task.assigned_to ? getMemberName(task.assigned_to) : 'Unassigned') }}</td>
-              <td>
+  @if (loadingData) {
+    <p class="empty">Loading tasks...</p>
+  } @else if (tasks.length === 0) {
+    <p class="empty">No tasks yet. Create your first task above.</p>
+  } @else {
+    <div class="kanban-board">
+      <div class="kanban-column">
+        <div class="kanban-header todo-header">
+          <h3>📋 To Do</h3>
+          <span class="count">{{ todoTasks.length }}</span>
+        </div>
+        <div class="kanban-cards">
+          @for (task of todoTasks; track task.id) {
+            <div class="kanban-card">
+              <div class="card-title">{{ task.title }}</div>
+              <div class="card-meta">
+                <span class="badge {{ getCategoryClass(task.category) }}">{{ task.category || 'Task' }}</span>
+                <span class="badge {{ getPriorityClass(task.priority) }}">{{ task.priority || 'Medium' }}</span>
+              </div>
+              @if (task.ai_summary) {
+                <div class="card-summary">💡 {{ task.ai_summary }}</div>
+              }
+              <div class="card-footer">
+                <span class="project-name">{{ getProjectName(task.project_id) }}</span>
+                <span class="assignee">{{ task.assigned_to_name || getMemberName(task.assigned_to) || 'Unassigned' }}</span>
+              </div>
+              <div class="card-actions">
+                <button class="btn-move" (click)="updateTaskStatus(task, 'in progress')">▶ Start</button>
+                <button class="btn-comment" (click)="openTaskComments(task)">💬 Comments</button>
                 @if (isOwner) {
-                  <button class="btn-delete" (click)="deleteTask(task.id)">Delete</button>
+                  <button class="btn-delete" (click)="deleteTask(task.id)">🗑</button>
                 }
-              </td>
-            </tr>
+              </div>
+            </div>
           }
-        </tbody>
-      </table>
-    }
-  </div>
+        </div>
+      </div>
+
+      <div class="kanban-column">
+        <div class="kanban-header progress-header">
+          <h3>⏳ In Progress</h3>
+          <span class="count">{{ inProgressTasks.length }}</span>
+        </div>
+        <div class="kanban-cards">
+          @for (task of inProgressTasks; track task.id) {
+            <div class="kanban-card">
+              <div class="card-title">{{ task.title }}</div>
+              <div class="card-meta">
+                <span class="badge {{ getCategoryClass(task.category) }}">{{ task.category || 'Task' }}</span>
+                <span class="badge {{ getPriorityClass(task.priority) }}">{{ task.priority || 'Medium' }}</span>
+              </div>
+              @if (task.ai_summary) {
+                <div class="card-summary">💡 {{ task.ai_summary }}</div>
+              }
+              <div class="card-footer">
+                <span class="project-name">{{ getProjectName(task.project_id) }}</span>
+                <span class="assignee">{{ task.assigned_to_name || getMemberName(task.assigned_to) || 'Unassigned' }}</span>
+              </div>
+              <div class="card-actions">
+                <button class="btn-move" (click)="updateTaskStatus(task, 'todo')">◀ Back</button>
+                <button class="btn-move" (click)="updateTaskStatus(task, 'done')">✔ Complete</button>
+                <button class="btn-comment" (click)="openTaskComments(task)">💬 Comments</button>
+                @if (isOwner) {
+                  <button class="btn-delete" (click)="deleteTask(task.id)">🗑</button>
+                }
+              </div>
+            </div>
+          }
+        </div>
+      </div>
+
+      <div class="kanban-column">
+        <div class="kanban-header done-header">
+          <h3>✅ Done</h3>
+          <span class="count">{{ doneTasks.length }}</span>
+        </div>
+        <div class="kanban-cards">
+          @for (task of doneTasks; track task.id) {
+            <div class="kanban-card done-card">
+              <div class="card-title">{{ task.title }}</div>
+              <div class="card-meta">
+                <span class="badge {{ getCategoryClass(task.category) }}">{{ task.category || 'Task' }}</span>
+                <span class="badge {{ getPriorityClass(task.priority) }}">{{ task.priority || 'Medium' }}</span>
+              </div>
+              @if (task.ai_summary) {
+                <div class="card-summary">💡 {{ task.ai_summary }}</div>
+              }
+              <div class="card-footer">
+                <span class="project-name">{{ getProjectName(task.project_id) }}</span>
+                <span class="assignee">{{ task.assigned_to_name || getMemberName(task.assigned_to) || 'Unassigned' }}</span>
+              </div>
+              <div class="card-actions">
+                <button class="btn-move" (click)="updateTaskStatus(task, 'in progress')">↩ Reopen</button>
+                <button class="btn-comment" (click)="openTaskComments(task)">💬 Comments</button>
+                @if (isOwner) {
+                  <button class="btn-delete" (click)="deleteTask(task.id)">🗑</button>
+                }
+              </div>
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- Comments Modal -->
+  @if (selectedTask) {
+    <div class="modal-overlay" (click)="closeTaskComments()">
+      <div class="modal" (click)="$event.stopPropagation()">
+        <div class="modal-header">
+          <h3>💬 Comments — {{ selectedTask.title }}</h3>
+          <button class="btn-close" (click)="closeTaskComments()">✕</button>
+        </div>
+        <div class="modal-body">
+          @if (commentsLoading) {
+            <p class="empty">Loading comments...</p>
+          } @else if (taskComments.length === 0) {
+            <p class="empty">No comments yet. Start the discussion!</p>
+          } @else {
+            <div class="comments-list">
+              @for (comment of taskComments; track comment.id) {
+                <div class="comment-item">
+                  <div class="comment-header">
+                    <strong>{{ comment.user_name }}</strong>
+                    <span class="comment-date">{{ comment.created_at | date:'short' }}</span>
+                    <button class="btn-delete-comment" (click)="deleteComment(comment.id)">🗑</button>
+                  </div>
+                  <div class="comment-content">{{ comment.content }}</div>
+                </div>
+              }
+            </div>
+          }
+        </div>
+        <div class="modal-footer">
+          <input type="text" [(ngModel)]="commentText" placeholder="Write a comment..." (keyup.enter)="addComment()">
+          <button class="btn-add-comment" (click)="addComment()" [disabled]="!commentText.trim()">Send</button>
+        </div>
+      </div>
+    </div>
+  }
 </div>
