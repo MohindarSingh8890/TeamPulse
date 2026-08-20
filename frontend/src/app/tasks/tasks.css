@@ -1,0 +1,189 @@
+.tasks-container h1 {
+  color: #2c3e50;
+}
+
+.task-form {
+  background: #f9f9f9;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  padding: 20px;
+  margin-bottom: 30px;
+}
+
+.task-form h2 {
+  margin-top: 0;
+  color: #555;
+}
+
+.task-form form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.task-form input,
+.task-form textarea {
+  padding: 10px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  font-size: 14px;
+  font-family: inherit;
+}
+
+.task-form button {
+  padding: 10px;
+  border: none;
+  border-radius: 4px;
+  background: #8e44ad;
+  color: white;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.task-form button:disabled {
+  background: #ccc;
+  cursor: not-allowed;
+}
+
+.kanban-board {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+}
+
+.kanban-column {
+  background: #f4f6f7;
+  border-radius: 8px;
+  padding: 15px;
+  min-height: 300px;
+}
+
+.kanban-column h3 {
+  text-align: center;
+  color: #2c3e50;
+  border-bottom: 2px solid #3498db;
+  padding-bottom: 10px;
+}
+
+.task-card {
+  background: white;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  padding: 15px;
+  margin-bottom: 10px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+}
+
+.task-card h4 {
+  margin: 0 0 5px 0;
+  color: #2c3e50;
+}
+
+.task-card p {
+  margin: 0 0 10px 0;
+  color: #7f8c8d;
+  font-size: 14px;
+}
+
+.task-actions {
+  display: flex;
+  gap: 5px;
+}
+
+.task-actions button {
+  padding: 5px 10px;
+  border: none;
+  border-radius: 4px;
+  background: #3498db;
+  color: white;
+  cursor: pointer;
+}
+
+.task-actions button:hover {
+  background: #2980b9;
+}
+
+.empty {
+  color: #7f8c8d;
+  font-style: italic;
+  text-align: center;
+}
+
+.alert {
+  padding: 12px;
+  border-radius: 4px;
+  margin-bottom: 15px;
+  font-size: 14px;
+}
+
+.alert-error {
+  background: #f8d7da;
+  color: #721c24;
+  border: 1px solid #f5c6cb;
+}
+
+.alert-success {
+  background: #d4edda;
+  color: #155724;
+  border: 1px solid #c3e6cb;
+}
+
+.task-form select {
+  padding: 10px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  font-size: 14px;
+}
+
+.tasks-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.tasks-table th,
+.tasks-table td {
+  border: 1px solid #ddd;
+  padding: 10px;
+  text-align: left;
+}
+
+.tasks-table th {
+  background: #f2f2f2;
+  color: #333;
+}
+
+.status-badge {
+  display: inline-block;
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-size: 12px;
+  text-transform: uppercase;
+}
+
+.status-todo {
+  background: #ffc107;
+  color: #333;
+}
+
+.status-inprogress {
+  background: #17a2b8;
+  color: white;
+}
+
+.status-done {
+  background: #28a745;
+  color: white;
+}
+
+.btn-delete {
+  padding: 5px 10px;
+  border: none;
+  border-radius: 4px;
+  background: #dc3545;
+  color: white;
+  cursor: pointer;
+}
+
+.btn-delete:hover {
+  background: #c82333;
+}

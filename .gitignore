@@ -1,4 +1,4 @@
- # Node modules
+# Node modules
 **/node_modules
 
 # Environment variables
@@ -14,3 +14,15 @@ build/
 # OS files
 .DS_Store
 Thumbs.db
+
+# Python / AI Service
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/

@@ -1,0 +1,70 @@
+<div class="dashboard">
+  <div class="dashboard-header">
+    <div>
+      <h1>Dashboard</h1>
+      <p class="subtitle">
+        Welcome, {{ currentUser?.name }}!
+        You are logged in as {{ isOwner ? 'Owner' : 'Team Member' }}.
+      </p>
+    </div>
+    <button class="refresh-btn" (click)="refresh()" [disabled]="loading">
+      🔄 {{ loading ? 'Refreshing...' : 'Refresh' }}
+    </button>
+  </div>
+
+  <!-- Loading state -->
+  @if (loading) {
+    <div class="loading-state">
+      <div class="spinner"></div>
+      <p>Loading dashboard statistics...</p>
+    </div>
+  }
+
+  <!-- Error state -->
+  @if (errorMessage && !loading) {
+    <div class="error-banner">
+      <span>{{ errorMessage }}</span>
+      <button class="retry-btn" (click)="refresh()">Retry</button>
+    </div>
+  }
+
+  <!-- Stats cards (dynamic data from backend) -->
+  @if (stats && !loading) {
+    <div class="stats-grid">
+      <div class="stat-card primary">
+        <div class="stat-icon">📁</div>
+        <div class="stat-value">{{ stats.totalProjects }}</div>
+        <div class="stat-label">Total Projects</div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon">📋</div>
+        <div class="stat-value">{{ stats.totalTasks }}</div>
+        <div class="stat-label">Total Tasks</div>
+      </div>
+
+      <div class="stat-card warning">
+        <div class="stat-icon">⏳</div>
+        <div class="stat-value">{{ stats.totalPendingTasks }}</div>
+        <div class="stat-label">Pending Tasks</div>
+      </div>
+
+      <div class="stat-card success">
+        <div class="stat-icon">🎉</div>
+        <div class="stat-value">{{ stats.totalCompletedTasks }}</div>
+        <div class="stat-label">Completed Tasks</div>
+      </div>
+
+      <div class="stat-card info">
+        <div class="stat-icon">👥</div>
+        <div class="stat-value">{{ stats.totalEmployees }}</div>
+        <div class="stat-label">Total Employees</div>
+      </div>
+    </div>
+  }
+
+  <div class="dashboard-placeholder">
+    <h2>Analytics coming soon</h2>
+    <p>Charts and team progress will appear here once tasks and projects are implemented.</p>
+  </div>
+</div>

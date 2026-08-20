@@ -1,0 +1,28 @@
+<nav class="navbar">
+  <div class="navbar-brand">
+    <a routerLink="/dashboard">{{ title }}</a>
+  </div>
+  <div class="navbar-links">
+    <a routerLink="/dashboard" routerLinkActive="active">Dashboard</a>
+    <a routerLink="/projects" routerLinkActive="active">Projects</a>
+    <a routerLink="/tasks" routerLinkActive="active">Tasks</a>
+    @if (isOwner) {
+      <a routerLink="/employees" routerLinkActive="active">Employees</a>
+    }
+  </div>
+  <div class="navbar-user">
+    @if (currentUser) {
+      <span class="user-info">
+        {{ currentUser.name }}
+        <span class="role-badge" [class.owner]="isOwner">
+          {{ isOwner ? 'Owner' : 'Member' }}
+        </span>
+      </span>
+      <button class="logout-btn" (click)="logout()">Logout</button>
+    }
+  </div>
+</nav>
+
+<main class="content">
+  <router-outlet></router-outlet>
+</main>

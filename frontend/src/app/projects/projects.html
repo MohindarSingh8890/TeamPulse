@@ -1,0 +1,72 @@
+<div class="projects-container">
+  <h1>Projects</h1>
+
+  @if (errorMessage) {
+    <div class="alert alert-error">{{ errorMessage }}</div>
+  }
+
+  @if (successMessage) {
+    <div class="alert alert-success">{{ successMessage }}</div>
+  }
+
+  <div class="project-form">
+    <h2>Create New Project</h2>
+    <form [formGroup]="projectForm" (ngSubmit)="onSubmit()">
+      <input type="text" placeholder="Project Name" formControlName="name">
+      <textarea placeholder="Description" formControlName="description"></textarea>
+      <button type="submit" [disabled]="projectForm.invalid || loading">
+        {{ loading ? 'Creating...' : 'Create Project' }}
+      </button>
+    </form>
+  </div>
+
+  <div class="project-list">
+    <h2>Your Projects ({{ projects.length }})</h2>
+
+    @if (projects.length === 0) {
+      <p class="empty">No projects yet. Create your first project above.</p>
+    } @else {
+      <div class="project-cards">
+        @for (project of projects; track project.id) {
+          <div class="project-card" (click)="selectProject(project)">
+            <h3>{{ project.name }}</h3>
+            <p>{{ project.description }}</p>
+            <div class="project-meta">
+              <span class="meta-item">👥 {{ project.member_count || 0 }} members</span>
+              <span class="meta-item">✅ {{ project.task_count || 0 }} tasks</span>
+            </div>
+
+            @if (isOwner && selectedProjectId === project.id) {
+              <div class="project-details" (click)="$event.stopPropagation()">
+                <h4>Project Members ({{ projectMembers.length }})</h4>
+                <ul>
+                  @for (member of projectMembers; track member.id) {
+                    <li>
+                      {{ member.name }} ({{ member.email }})
+                      <button class="btn-remove" (click)="removeMemberFromProject(project.id, member.id)">✕</button>
+                    </li>
+                  } @empty {
+                    <li>No members assigned yet.</li>
+                  }
+                </ul>
+
+                <h4 style="margin-top: 12px;">Assign Member</h4>
+                <div class="assign-member-row">
+                  <select [(ngModel)]="memberSelectValue">
+                    <option value="">Select a member</option>
+                    @for (member of getAvailableMembers(); track member.id) {
+                      <option [ngValue]="member.id">{{ member.name }}</option>
+                    }
+                  </select>
+                  <button class="btn-assign" type="button" (click)="assignMember(project.id)" [disabled]="!memberSelectValue">
+                    Add
+                  </button>
+                </div>
+              </div>
+            }
+          </div>
+        }
+      </div>
+    }
+  </div>
+</div>

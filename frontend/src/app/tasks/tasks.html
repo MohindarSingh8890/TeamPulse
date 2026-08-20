@@ -1,0 +1,84 @@
+<div class="tasks-container">
+  <h1>Tasks</h1>
+
+  @if (errorMessage) {
+    <div class="alert alert-error">{{ errorMessage }}</div>
+  }
+
+  @if (successMessage) {
+    <div class="alert alert-success">{{ successMessage }}</div>
+  }
+
+  <div class="task-form">
+    <h2>Create New Task</h2>
+    <form [formGroup]="taskForm" (ngSubmit)="onSubmit()">
+      <select formControlName="projectId" [disabled]="projects.length === 0">
+        <option value="">Select Project</option>
+        @for (project of projects; track project.id) {
+          <option [value]="project.id">{{ project.name }}</option>
+        }
+      </select>
+      <input type="text" placeholder="Task Title" formControlName="title">
+      <textarea placeholder="Description" formControlName="description"></textarea>
+      @if (isOwner) {
+        <select formControlName="assignedTo">
+          <option value="">Unassigned</option>
+          @for (member of members; track member.id) {
+            <option [value]="member.id">{{ member.name }} ({{ member.email }})</option>
+          }
+        </select>
+      }
+      <select formControlName="status">
+        <option value="todo">To Do</option>
+        <option value="inprogress">In Progress</option>
+        <option value="done">Done</option>
+      </select>
+      <button type="submit" [disabled]="taskForm.invalid || loading">
+        {{ loading ? 'Creating...' : 'Create Task' }}
+      </button>
+    </form>
+  </div>
+
+  <div class="task-list">
+    <h2>All Tasks ({{ tasks.length }})</h2>
+
+    @if (loadingData) {
+      <p class="empty">Loading tasks...</p>
+    } @else if (tasks.length === 0) {
+      <p class="empty">No tasks yet. Create your first task above.</p>
+    } @else {
+      <table class="tasks-table">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Title</th>
+            <th>Project</th>
+            <th>Status</th>
+            <th>Assigned To</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (task of tasks; track task.id) {
+            <tr>
+              <td>{{ task.id }}</td>
+              <td>{{ task.title }}</td>
+              <td>{{ getProjectName(task.project_id) }}</td>
+              <td>
+                <span class="status-badge status-{{ task.status }}">
+                  {{ task.status }}
+                </span>
+              </td>
+              <td>{{ task.assigned_to_name || (task.assigned_to ? getMemberName(task.assigned_to) : 'Unassigned') }}</td>
+              <td>
+                @if (isOwner) {
+                  <button class="btn-delete" (click)="deleteTask(task.id)">Delete</button>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+  </div>
+</div>

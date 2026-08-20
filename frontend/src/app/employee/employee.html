@@ -1,0 +1,76 @@
+<div class="employee-container">
+
+  <h1>Team Members</h1>
+  <p class="subtitle">Add and manage your team members. All members use the password you set for them.</p>
+
+  @if (errorMessage) {
+    <div class="alert alert-error">{{ errorMessage }}</div>
+  }
+
+  @if (successMessage) {
+    <div class="alert alert-success">{{ successMessage }}</div>
+  }
+
+  <div class="employee-form">
+
+    <h2>Add Member</h2>
+
+    <form [formGroup]="memberForm" (ngSubmit)="onSubmit()">
+
+      <input type="text" placeholder="Member Name" formControlName="name">
+
+      <input type="email" placeholder="Member Email" formControlName="email">
+
+      <input type="password" placeholder="Password (min 6 characters)" formControlName="password">
+
+      <button type="submit" [disabled]="memberForm.invalid || loading">
+        {{ loading ? 'Adding...' : 'Add Member' }}
+      </button>
+
+    </form>
+
+  </div>
+
+
+  <div class="employee-list">
+
+    <h2>Your Members ({{ members.length }})</h2>
+
+    <table>
+
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Name</th>
+          <th>Email</th>
+          <th>Role</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+
+      <tbody>
+
+        @for (member of members; track member.id) {
+          <tr>
+            <td>{{ member.id }}</td>
+            <td>{{ member.name }}</td>
+            <td>{{ member.email }}</td>
+            <td>{{ member.role }}</td>
+
+            <td>
+              <button class="btn-delete" (click)="removeMember(member.id)">Remove</button>
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="5">No members yet. Add your first member above.</td>
+          </tr>
+        }
+
+      </tbody>
+
+    </table>
+
+  </div>
+
+</div>

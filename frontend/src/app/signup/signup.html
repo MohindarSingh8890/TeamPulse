@@ -1,0 +1,24 @@
+<div class="auth-container">
+  <div class="auth-card">
+    <h1>TeamPulse</h1>
+    <h2>Create Account</h2>
+    <p class="auth-subtitle">Register as an Owner to manage your team</p>
+
+    @if (errorMessage) {
+      <div class="error-message">{{ errorMessage }}</div>
+    }
+
+    <form [formGroup]="signupForm" (ngSubmit)="onSubmit()">
+      <input type="text" placeholder="Full Name" formControlName="name">
+      <input type="email" placeholder="Email" formControlName="email">
+      <input type="password" placeholder="Password (min 6 characters)" formControlName="password">
+      <button type="submit" [disabled]="signupForm.invalid || loading">
+        {{ loading ? 'Creating Account...' : 'Create Account' }}
+      </button>
+    </form>
+
+    <p class="auth-link">
+      Already have an account? <a routerLink="/login">Login</a>
+    </p>
+  </div>
+</div>
