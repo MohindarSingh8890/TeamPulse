@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, AfterViewInit, ElementRef, ViewChild } from '@angular/core';
+import { Component, OnInit, OnDestroy, AfterViewInit, ChangeDetectorRef, ElementRef, ViewChild } from '@angular/core';
 import { AuthService } from '../services/auth';
 import { DashboardService } from '../services/dashboard';
 import { DashboardStats, User } from '../models/models';
@@ -20,7 +20,10 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
 
   constructor(
     private authService: AuthService,
-    private dashboardService: DashboardService
+    private dashboardService: DashboardService,
+    // Required for zoneless change detection (Angular 22+): HTTP callbacks
+    // run outside template events, so we must explicitly schedule a CD pass.
+    private cdr: ChangeDetectorRef
   ) {}
 
   get currentUser(): User | null {
@@ -66,12 +69,15 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
       next: (stats: DashboardStats) => {
         this.stats = stats;
         this.loading = false;
+        // Notify the zoneless scheduler so the UI reflects the new data
+        this.cdr.markForCheck();
         setTimeout(() => this.createCharts(), 100);
       },
       error: (error: any) => {
         this.loading = false;
         this.errorMessage = error.error?.message || 'Failed to load dashboard statistics. Please try again.';
         console.error('ERROR loading dashboard stats:', error);
+        this.cdr.markForCheck();
       }
     });
   }

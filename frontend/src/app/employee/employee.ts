@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { AuthService } from '../services/auth';
 import { ProjectMember } from '../models/models';
@@ -20,7 +20,10 @@ export class EmployeeComponent implements OnInit {
 
   constructor(
     private fb: FormBuilder,
-    private authService: AuthService
+    private authService: AuthService,
+    // Required for zoneless change detection (Angular 22+): HTTP callbacks
+    // run outside template events, so we must explicitly schedule a CD pass.
+    private cdr: ChangeDetectorRef
   ) {
     this.memberForm = this.fb.group({
       name: ['', Validators.required],
@@ -37,10 +40,12 @@ export class EmployeeComponent implements OnInit {
     this.authService.getMembers().subscribe({
       next: (data: ProjectMember[]) => {
         this.members = data;
+        this.cdr.markForCheck();
       },
       error: (error: any) => {
         console.error('ERROR:', error);
         this.errorMessage = error.error?.message || 'Failed to load members';
+        this.cdr.markForCheck();
       }
     });
   }
@@ -65,11 +70,13 @@ export class EmployeeComponent implements OnInit {
         this.loading = false;
         this.successMessage = 'Member added successfully!';
         this.memberForm.reset();
+        this.cdr.markForCheck();
         this.loadMembers();
       },
       error: (error: any) => {
         this.loading = false;
         this.errorMessage = error.error?.message || 'Failed to add member';
+        this.cdr.markForCheck();
       }
     });
   }
@@ -79,10 +86,12 @@ export class EmployeeComponent implements OnInit {
       this.authService.removeMember(id).subscribe({
         next: () => {
           this.successMessage = 'Member removed successfully!';
+          this.cdr.markForCheck();
           this.loadMembers();
         },
         error: (error: any) => {
           this.errorMessage = error.error?.message || 'Failed to remove member';
+          this.cdr.markForCheck();
         }
       });
     }

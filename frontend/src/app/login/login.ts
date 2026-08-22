@@ -1,4 +1,4 @@
-import { Component, OnDestroy } from '@angular/core';
+import { Component, OnDestroy, ChangeDetectorRef } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../services/auth';
@@ -29,7 +29,10 @@ export class LoginComponent implements OnDestroy {
   constructor(
     private fb: FormBuilder,
     private authService: AuthService,
-    private router: Router
+    private router: Router,
+    // Required for zoneless change detection (Angular 22+): HTTP/timer
+    // callbacks run outside template events, so we must explicitly schedule CD.
+    private cdr: ChangeDetectorRef
   ) {
     this.loginForm = this.fb.group({
       email: ['', [Validators.required, Validators.email]],
@@ -62,6 +65,7 @@ export class LoginComponent implements OnDestroy {
     if (this.typingResetTimer) clearTimeout(this.typingResetTimer);
     this.typingResetTimer = setTimeout(() => {
       if (this.sceneState === 'EMAIL_TYPING') this.setSceneState('EMAIL_FOCUS');
+      this.cdr.markForCheck();
     }, 900);
   }
 
@@ -104,6 +108,7 @@ export class LoginComponent implements OnDestroy {
       next: (res) => {
         this.loading = false;
         this.setSceneState('LOGIN_SUCCESS');
+        this.cdr.markForCheck();
         // Give the celebration a moment before navigating
         setTimeout(() => {
           this.router.navigate(['/dashboard']);
@@ -113,9 +118,11 @@ export class LoginComponent implements OnDestroy {
         this.loading = false;
         this.errorMessage = error.error?.message || 'Login failed. Please try again.';
         this.setSceneState('LOGIN_ERROR');
+        this.cdr.markForCheck();
         // Return to idle after the reaction plays
         this.errorResetTimer = setTimeout(() => {
           this.setSceneState('IDLE');
+          this.cdr.markForCheck();
         }, 2600);
       }
     });

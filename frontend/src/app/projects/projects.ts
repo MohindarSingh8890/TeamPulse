@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { FormsModule, FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ProjectService } from '../services/project';
 import { AuthService } from '../services/auth';
@@ -30,7 +30,10 @@ export class ProjectsComponent implements OnInit {
   constructor(
     private fb: FormBuilder,
     private projectService: ProjectService,
-    private authService: AuthService
+    private authService: AuthService,
+    // Required for zoneless change detection (Angular 22+): HTTP callbacks
+    // run outside template events, so we must explicitly schedule a CD pass.
+    private cdr: ChangeDetectorRef
   ) {
     this.isOwner = this.authService.isOwner();
     this.projectForm = this.fb.group({
@@ -50,10 +53,12 @@ export class ProjectsComponent implements OnInit {
     (this.isOwner ? this.projectService.getProjects() : this.projectService.getMyProjects()).subscribe({
       next: (data: Project[]) => {
         this.projects = data;
+        this.cdr.markForCheck();
       },
       error: (error: any) => {
         console.error('ERROR:', error);
         this.errorMessage = error.error?.message || 'Failed to load projects';
+        this.cdr.markForCheck();
       }
     });
   }
@@ -62,6 +67,7 @@ export class ProjectsComponent implements OnInit {
     this.authService.getMembers().subscribe({
       next: (data: ProjectMember[]) => {
         this.members = data;
+        this.cdr.markForCheck();
       },
       error: (error: any) => {
         console.error('ERROR loading members:', error);
@@ -90,11 +96,13 @@ export class ProjectsComponent implements OnInit {
         this.successMessage = this.editingProjectId ? 'Project updated successfully!' : 'Project created successfully!';
         this.editingProjectId = null;
         this.projectForm.reset();
+        this.cdr.markForCheck();
         this.loadProjects();
       },
       error: (error: any) => {
         this.loading = false;
         this.errorMessage = error.error?.message || 'Failed to create project';
+        this.cdr.markForCheck();
       }
     });
   }
@@ -109,6 +117,7 @@ export class ProjectsComponent implements OnInit {
     this.projectService.getProjectMembers(projectId).subscribe({
       next: (data: ProjectMember[]) => {
         this.projectMembers = data;
+        this.cdr.markForCheck();
       },
       error: (error: any) => {
         console.error('ERROR:', error);
@@ -123,10 +132,12 @@ export class ProjectsComponent implements OnInit {
       next: () => {
         this.successMessage = 'Member assigned to project!';
         this.memberSelectValue = '';
+        this.cdr.markForCheck();
         this.loadProjectMembers(projectId);
       },
       error: (error: any) => {
         this.errorMessage = error.error?.message || 'Failed to assign member';
+        this.cdr.markForCheck();
       }
     });
   }
@@ -136,10 +147,12 @@ export class ProjectsComponent implements OnInit {
       this.projectService.removeMemberFromProject(projectId, userId).subscribe({
         next: () => {
           this.successMessage = 'Member removed from project.';
+          this.cdr.markForCheck();
           this.loadProjectMembers(projectId);
         },
         error: (error: any) => {
           this.errorMessage = error.error?.message || 'Failed to remove member';
+          this.cdr.markForCheck();
         }
       });
     }
@@ -162,15 +175,19 @@ export class ProjectsComponent implements OnInit {
     if (!confirm(`Delete "${project.name}" and all of its tasks?`)) return;
 
     this.projectService.deleteProject(project.id).subscribe({
-      next: () => {
-        if (this.selectedProjectId === project.id) {
-          this.selectedProjectId = null;
-          this.projectMembers = [];
+        next: () => {
+          if (this.selectedProjectId === project.id) {
+            this.selectedProjectId = null;
+            this.projectMembers = [];
+          }
+          this.successMessage = 'Project deleted successfully.';
+          this.cdr.markForCheck();
+          this.loadProjects();
+        },
+        error: (error: any) => {
+          this.errorMessage = error.error?.message || 'Failed to delete project';
+          this.cdr.markForCheck();
         }
-        this.successMessage = 'Project deleted successfully.';
-        this.loadProjects();
-      },
-      error: (error: any) => this.errorMessage = error.error?.message || 'Failed to delete project'
     });
   }
 

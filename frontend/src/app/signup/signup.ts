@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectorRef } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../services/auth';
@@ -19,7 +19,10 @@ export class SignupComponent {
   constructor(
     private fb: FormBuilder,
     private authService: AuthService,
-    private router: Router
+    private router: Router,
+    // Required for zoneless change detection (Angular 22+): HTTP callbacks
+    // run outside template events, so we must explicitly schedule a CD pass.
+    private cdr: ChangeDetectorRef
   ) {
     this.signupForm = this.fb.group({
       name: ['', Validators.required],
@@ -50,6 +53,7 @@ export class SignupComponent {
       error: (error) => {
         this.loading = false;
         this.errorMessage = error.error?.message || 'Signup failed. Please try again.';
+        this.cdr.markForCheck();
       }
     });
   }

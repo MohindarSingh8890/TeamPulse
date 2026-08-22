@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectorRef } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators, FormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { TaskService } from '../services/task';
@@ -49,7 +49,10 @@ export class TasksComponent implements OnInit, OnDestroy {
     private projectService: ProjectService,
     private authService: AuthService,
     private socketService: SocketService,
-    private commentService: CommentService
+    private commentService: CommentService,
+    // Required for zoneless change detection (Angular 22+): HTTP/socket/timer
+    // callbacks run outside template events, so we must explicitly schedule CD.
+    private cdr: ChangeDetectorRef
   ) {
     this.isOwner = this.authService.isOwner();
     this.taskForm = this.fb.group({
@@ -84,7 +87,11 @@ export class TasksComponent implements OnInit, OnDestroy {
         }
         this.updateKanban();
         this.successMessage = `New task "${task.title}" added in real-time!`;
-        setTimeout(() => this.successMessage = '', 3000);
+        this.cdr.markForCheck();
+        setTimeout(() => {
+          this.successMessage = '';
+          this.cdr.markForCheck();
+        }, 3000);
       })
     );
 
@@ -95,6 +102,7 @@ export class TasksComponent implements OnInit, OnDestroy {
         if (index !== -1) {
           this.tasks[index] = { ...this.tasks[index], ...updatedTask };
           this.updateKanban();
+          this.cdr.markForCheck();
         }
       })
     );
@@ -106,6 +114,7 @@ export class TasksComponent implements OnInit, OnDestroy {
         if (index !== -1) {
           this.tasks[index] = { ...this.tasks[index], ...updatedTask };
           this.updateKanban();
+          this.cdr.markForCheck();
         }
       })
     );
@@ -115,6 +124,7 @@ export class TasksComponent implements OnInit, OnDestroy {
       this.socketService.taskDeleted$.subscribe((data: { id: number }) => {
         this.tasks = this.tasks.filter(t => t.id !== data.id);
         this.updateKanban();
+        this.cdr.markForCheck();
       })
     );
 
@@ -124,6 +134,7 @@ export class TasksComponent implements OnInit, OnDestroy {
         if (this.selectedTask && comment.task_id === this.selectedTask.id) {
           if (!this.taskComments.some(existingComment => existingComment.id === comment.id)) {
             this.taskComments.push(comment);
+            this.cdr.markForCheck();
           }
         }
       })
@@ -133,6 +144,7 @@ export class TasksComponent implements OnInit, OnDestroy {
     this.subscriptions.push(
       this.socketService.commentDeleted$.subscribe((data: { id: number }) => {
         this.taskComments = this.taskComments.filter(c => c.id !== data.id);
+        this.cdr.markForCheck();
       })
     );
   }
@@ -143,6 +155,7 @@ export class TasksComponent implements OnInit, OnDestroy {
         this.projects = data;
         // Join all project rooms for real-time updates
         data.forEach((project: Project) => this.socketService.joinProject(project.id));
+        this.cdr.markForCheck();
       },
       error: (error: any) => {
         console.error('ERROR loading projects:', error);
@@ -157,11 +170,13 @@ export class TasksComponent implements OnInit, OnDestroy {
         this.tasks = data;
         this.updateKanban();
         this.loadingData = false;
+        this.cdr.markForCheck();
       },
       error: (error: any) => {
         this.loadingData = false;
         console.error('ERROR loading tasks:', error);
         this.errorMessage = error.error?.message || 'Failed to load tasks';
+        this.cdr.markForCheck();
       }
     });
   }
@@ -171,6 +186,7 @@ export class TasksComponent implements OnInit, OnDestroy {
     this.authService.getMembers().subscribe({
       next: (data: ProjectMember[]) => {
         this.members = data;
+        this.cdr.markForCheck();
       },
       error: (error: any) => {
         console.error('ERROR loading members:', error);
@@ -207,11 +223,13 @@ export class TasksComponent implements OnInit, OnDestroy {
           : `Task created! AI analysis: ${task.category} / ${task.priority}`;
         this.editingTaskId = null;
         this.taskForm.reset({ status: 'todo' });
+        this.cdr.markForCheck();
         this.loadTasks();
       },
       error: (error: any) => {
         this.loading = false;
         this.errorMessage = error.error?.message || 'Failed to create task';
+        this.cdr.markForCheck();
       }
     });
   }
@@ -222,10 +240,12 @@ export class TasksComponent implements OnInit, OnDestroy {
       next: () => {
         task.status = newStatus as Task['status'];
         this.updateKanban();
+        this.cdr.markForCheck();
       },
       error: (error: any) => {
         console.error('ERROR updating status:', error);
         this.errorMessage = error.error?.message || 'Failed to update status';
+        this.cdr.markForCheck();
       }
     });
   }
@@ -235,10 +255,12 @@ export class TasksComponent implements OnInit, OnDestroy {
       this.taskService.deleteTask(id).subscribe({
         next: () => {
           this.successMessage = 'Task deleted successfully!';
+          this.cdr.markForCheck();
           this.loadTasks();
         },
         error: (error: any) => {
           this.errorMessage = error.error?.message || 'Failed to delete task';
+          this.cdr.markForCheck();
         }
       });
     }
@@ -262,10 +284,12 @@ export class TasksComponent implements OnInit, OnDestroy {
       next: (data: Comment[]) => {
         this.taskComments = data;
         this.commentsLoading = false;
+        this.cdr.markForCheck();
       },
       error: (error: any) => {
         this.commentsLoading = false;
         console.error('ERROR loading comments:', error);
+        this.cdr.markForCheck();
       }
     });
   }
@@ -277,10 +301,12 @@ export class TasksComponent implements OnInit, OnDestroy {
       next: (comment: Comment) => {
         this.taskComments.push(comment);
         this.commentText = '';
+        this.cdr.markForCheck();
       },
       error: (error: any) => {
         console.error('ERROR adding comment:', error);
         this.errorMessage = error.error?.message || 'Failed to add comment';
+        this.cdr.markForCheck();
       }
     });
   }
@@ -290,6 +316,7 @@ export class TasksComponent implements OnInit, OnDestroy {
       this.commentService.deleteComment(commentId).subscribe({
         next: () => {
           this.taskComments = this.taskComments.filter(c => c.id !== commentId);
+          this.cdr.markForCheck();
         },
         error: (error: any) => {
           console.error('ERROR deleting comment:', error);
