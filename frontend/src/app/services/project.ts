@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { AuthService } from './auth';
+import { Project, ProjectMember } from '../models/models';
 
 @Injectable({
   providedIn: 'root'
@@ -10,30 +10,30 @@ export class ProjectService {
 
   private apiUrl = 'http://localhost:5000/api/projects';
 
-  constructor(private http: HttpClient, private authService: AuthService) {}
+  constructor(private http: HttpClient) {}
 
-  getProjects(): Observable<any[]> {
-    return this.http.get<any[]>(this.apiUrl);
+  getProjects(): Observable<Project[]> {
+    return this.http.get<Project[]>(this.apiUrl);
   }
 
-  getProject(id: number): Observable<any> {
-    return this.http.get<any>(`${this.apiUrl}/${id}`);
+  getProject(id: number): Observable<Project> {
+    return this.http.get<Project>(`${this.apiUrl}/${id}`);
   }
 
-  createProject(name: string, description: string): Observable<any> {
-    return this.http.post<any>(this.apiUrl, { name, description });
+  createProject(name: string, description: string): Observable<Project> {
+    return this.http.post<Project>(this.apiUrl, { name, description });
   }
 
-  updateProject(id: number, name: string, description: string): Observable<any> {
-    return this.http.put<any>(`${this.apiUrl}/${id}`, { name, description });
+  updateProject(id: number, name: string, description: string): Observable<Project> {
+    return this.http.put<Project>(`${this.apiUrl}/${id}`, { name, description });
   }
 
   deleteProject(id: number): Observable<any> {
     return this.http.delete<any>(`${this.apiUrl}/${id}`);
   }
 
-  getProjectMembers(projectId: number): Observable<any[]> {
-    return this.http.get<any[]>(`${this.apiUrl}/${projectId}/members`);
+  getProjectMembers(projectId: number): Observable<ProjectMember[]> {
+    return this.http.get<ProjectMember[]>(`${this.apiUrl}/${projectId}/members`);
   }
 
   assignMemberToProject(projectId: number, userId: number): Observable<any> {
@@ -44,7 +44,7 @@ export class ProjectService {
     return this.http.delete<any>(`${this.apiUrl}/${projectId}/members/${userId}`);
   }
 
-  getMyProjects(): Observable<any[]> {
-    return this.http.get<any[]>(`${this.apiUrl}/my`);
+  getMyProjects(): Observable<Project[]> {
+    return this.http.get<Project[]>(`${this.apiUrl}/my`);
   }
 }

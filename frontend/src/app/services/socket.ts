@@ -7,6 +7,7 @@ import { Injectable } from '@angular/core';
 import { io, Socket } from 'socket.io-client';
 import { AuthService } from './auth';
 import { Observable, Subject } from 'rxjs';
+import { Task, Comment } from '../models/models';
 
 @Injectable({
   providedIn: 'root'
@@ -18,16 +19,16 @@ export class SocketService {
   private projectRooms = new Set<number>();
 
   // Event subjects
-  private taskCreatedSubject = new Subject<any>();
-  private taskUpdatedSubject = new Subject<any>();
-  private taskDeletedSubject = new Subject<any>();
-  private taskStatusChangedSubject = new Subject<any>();
+  private taskCreatedSubject = new Subject<Task>();
+  private taskUpdatedSubject = new Subject<Task>();
+  private taskDeletedSubject = new Subject<{ id: number }>();
+  private taskStatusChangedSubject = new Subject<Task>();
   private projectUpdatedSubject = new Subject<any>();
-  private projectDeletedSubject = new Subject<any>();
+  private projectDeletedSubject = new Subject<{ id: number }>();
   private memberAddedSubject = new Subject<any>();
-  private memberRemovedSubject = new Subject<any>();
-  private commentAddedSubject = new Subject<any>();
-  private commentDeletedSubject = new Subject<any>();
+  private memberRemovedSubject = new Subject<{ userId: number }>();
+  private commentAddedSubject = new Subject<Comment>();
+  private commentDeletedSubject = new Subject<{ id: number }>();
 
   // Observable streams
   taskCreated$ = this.taskCreatedSubject.asObservable();
@@ -70,16 +71,16 @@ export class SocketService {
     });
 
     // Subscribe to events
-    this.socket.on('taskCreated', (data: any) => this.taskCreatedSubject.next(data));
-    this.socket.on('taskUpdated', (data: any) => this.taskUpdatedSubject.next(data));
-    this.socket.on('taskDeleted', (data: any) => this.taskDeletedSubject.next(data));
-    this.socket.on('taskStatusChanged', (data: any) => this.taskStatusChangedSubject.next(data));
+    this.socket.on('taskCreated', (data: Task) => this.taskCreatedSubject.next(data));
+    this.socket.on('taskUpdated', (data: Task) => this.taskUpdatedSubject.next(data));
+    this.socket.on('taskDeleted', (data: { id: number }) => this.taskDeletedSubject.next(data));
+    this.socket.on('taskStatusChanged', (data: Task) => this.taskStatusChangedSubject.next(data));
     this.socket.on('projectUpdated', (data: any) => this.projectUpdatedSubject.next(data));
-    this.socket.on('projectDeleted', (data: any) => this.projectDeletedSubject.next(data));
+    this.socket.on('projectDeleted', (data: { id: number }) => this.projectDeletedSubject.next(data));
     this.socket.on('memberAdded', (data: any) => this.memberAddedSubject.next(data));
-    this.socket.on('memberRemoved', (data: any) => this.memberRemovedSubject.next(data));
-    this.socket.on('commentAdded', (data: any) => this.commentAddedSubject.next(data));
-    this.socket.on('commentDeleted', (data: any) => this.commentDeletedSubject.next(data));
+    this.socket.on('memberRemoved', (data: { userId: number }) => this.memberRemovedSubject.next(data));
+    this.socket.on('commentAdded', (data: Comment) => this.commentAddedSubject.next(data));
+    this.socket.on('commentDeleted', (data: { id: number }) => this.commentDeletedSubject.next(data));
   }
 
   /**

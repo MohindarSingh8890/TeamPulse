@@ -22,6 +22,26 @@ export interface Project {
   task_count?: number;
 }
 
+export interface ProjectMember {
+  id: number;
+  name: string;
+  email: string;
+  role: 'owner' | 'employee';
+  owner_id?: number | null;
+  created_at?: string;
+}
+
+export interface Employee {
+  id: number;
+  name: string;
+  email: string;
+  department?: string | null;
+  position?: string | null;
+  salary?: number | null;
+  owner_id: number;
+  created_at?: string;
+}
+
 export interface Task {
   id: number;
   title: string;
@@ -60,4 +80,10 @@ export interface AuthResponse {
   token: string;
   sessionKey: string;
   user: User;
+}
+
+export interface AIAnalysisResponse {
+  category: string;
+  priority: string;
+  summary: string;
 }

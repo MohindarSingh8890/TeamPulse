@@ -6,7 +6,6 @@
 
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
-from transformers import pipeline
 import re
 import os
 
@@ -42,10 +41,13 @@ MODEL_NAME = "facebook/bart-large-mnli"
 CANDIDATE_LABELS = ["Bug", "Feature", "Urgent", "Task"]
 
 def load_classifier():
+    """Lazily import transformers/torch and load the model on first use.
+    Falls back to 'unavailable' (keyword-based logic) if they are not installed."""
     global classifier
     if classifier is not None:
         return classifier
     try:
+        from transformers import pipeline  # imported lazily so the service runs without torch
         classifier = pipeline(
             "zero-shot-classification",
             model=MODEL_NAME,

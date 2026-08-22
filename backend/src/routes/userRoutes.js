@@ -4,8 +4,10 @@ const db = require("../config/db");
 const bcrypt = require("bcrypt");
 const { protect, ownerOnly } = require("../middleware/authMiddleware");
 
-// All user management routes are protected and owner-only
-router.use(protect, ownerOnly);
+// All user management routes are protected and owner-only.
+// Scoped to "/users" so these middlewares do not block other
+// /api routes (e.g. /api/dashboard) mounted after this router.
+router.use("/users", protect, ownerOnly);
 
 // GET all users (only the owner's own account and their members)
 router.get("/users", async (req, res) => {

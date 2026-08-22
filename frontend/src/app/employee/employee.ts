@@ -1,6 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { AuthService } from '../services/auth';
+import { ProjectMember } from '../models/models';
 
 @Component({
   selector: 'app-employee',
@@ -10,11 +11,12 @@ import { AuthService } from '../services/auth';
 })
 export class EmployeeComponent implements OnInit {
 
-  members: any[] = [];
+  members: ProjectMember[] = [];
   memberForm: FormGroup;
   errorMessage: string = '';
   successMessage: string = '';
   loading: boolean = false;
+  passwordVisible: boolean = false;
 
   constructor(
     private fb: FormBuilder,
@@ -33,14 +35,18 @@ export class EmployeeComponent implements OnInit {
 
   loadMembers(): void {
     this.authService.getMembers().subscribe({
-      next: (data) => {
+      next: (data: ProjectMember[]) => {
         this.members = data;
       },
-      error: (error) => {
+      error: (error: any) => {
         console.error('ERROR:', error);
         this.errorMessage = error.error?.message || 'Failed to load members';
       }
     });
+  }
+
+  togglePasswordVisibility(): void {
+    this.passwordVisible = !this.passwordVisible;
   }
 
   onSubmit(): void {
@@ -61,7 +67,7 @@ export class EmployeeComponent implements OnInit {
         this.memberForm.reset();
         this.loadMembers();
       },
-      error: (error) => {
+      error: (error: any) => {
         this.loading = false;
         this.errorMessage = error.error?.message || 'Failed to add member';
       }
@@ -75,7 +81,7 @@ export class EmployeeComponent implements OnInit {
           this.successMessage = 'Member removed successfully!';
           this.loadMembers();
         },
-        error: (error) => {
+        error: (error: any) => {
           this.errorMessage = error.error?.message || 'Failed to remove member';
         }
       });

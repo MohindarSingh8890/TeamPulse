@@ -2,6 +2,7 @@ import { Component, OnInit, OnDestroy } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { AuthService } from '../services/auth';
 import { SocketService } from '../services/socket';
+import { User } from '../models/models';
 
 @Component({
   selector: 'app-layout',
@@ -26,7 +27,7 @@ export class LayoutComponent implements OnInit, OnDestroy {
     this.socketService.disconnect();
   }
 
-  get currentUser(): any {
+  get currentUser(): User | null {
     return this.authService.getCurrentUser();
   }
 

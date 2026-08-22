@@ -2,6 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { FormsModule, FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ProjectService } from '../services/project';
 import { AuthService } from '../services/auth';
+import { Project, ProjectMember } from '../models/models';
 
 @Component({
   selector: 'app-projects',
@@ -12,9 +13,9 @@ import { AuthService } from '../services/auth';
 })
 export class ProjectsComponent implements OnInit {
 
-  projects: any[] = [];
-  members: any[] = [];
-  projectMembers: any[] = [];
+  projects: Project[] = [];
+  members: ProjectMember[] = [];
+  projectMembers: ProjectMember[] = [];
   selectedProjectId: number | null = null;
   projectForm: FormGroup;
   loading: boolean = false;
@@ -47,10 +48,10 @@ export class ProjectsComponent implements OnInit {
 
   loadProjects(): void {
     (this.isOwner ? this.projectService.getProjects() : this.projectService.getMyProjects()).subscribe({
-      next: (data) => {
+      next: (data: Project[]) => {
         this.projects = data;
       },
-      error: (error) => {
+      error: (error: any) => {
         console.error('ERROR:', error);
         this.errorMessage = error.error?.message || 'Failed to load projects';
       }
@@ -59,10 +60,10 @@ export class ProjectsComponent implements OnInit {
 
   loadMembers(): void {
     this.authService.getMembers().subscribe({
-      next: (data) => {
+      next: (data: ProjectMember[]) => {
         this.members = data;
       },
-      error: (error) => {
+      error: (error: any) => {
         console.error('ERROR loading members:', error);
       }
     });
@@ -91,14 +92,14 @@ export class ProjectsComponent implements OnInit {
         this.projectForm.reset();
         this.loadProjects();
       },
-      error: (error) => {
+      error: (error: any) => {
         this.loading = false;
         this.errorMessage = error.error?.message || 'Failed to create project';
       }
     });
   }
 
-  selectProject(project: any): void {
+  selectProject(project: Project): void {
     this.selectedProjectId = project.id;
     this.memberSelectValue = '';
     this.loadProjectMembers(project.id);
@@ -106,10 +107,10 @@ export class ProjectsComponent implements OnInit {
 
   loadProjectMembers(projectId: number): void {
     this.projectService.getProjectMembers(projectId).subscribe({
-      next: (data) => {
+      next: (data: ProjectMember[]) => {
         this.projectMembers = data;
       },
-      error: (error) => {
+      error: (error: any) => {
         console.error('ERROR:', error);
       }
     });
@@ -124,7 +125,7 @@ export class ProjectsComponent implements OnInit {
         this.memberSelectValue = '';
         this.loadProjectMembers(projectId);
       },
-      error: (error) => {
+      error: (error: any) => {
         this.errorMessage = error.error?.message || 'Failed to assign member';
       }
     });
@@ -137,14 +138,14 @@ export class ProjectsComponent implements OnInit {
           this.successMessage = 'Member removed from project.';
           this.loadProjectMembers(projectId);
         },
-        error: (error) => {
+        error: (error: any) => {
           this.errorMessage = error.error?.message || 'Failed to remove member';
         }
       });
     }
   }
 
-  editProject(project: any, event: Event): void {
+  editProject(project: Project, event: Event): void {
     event.stopPropagation();
     this.editingProjectId = project.id;
     this.projectForm.patchValue({ name: project.name, description: project.description || '' });
@@ -156,7 +157,7 @@ export class ProjectsComponent implements OnInit {
     this.projectForm.reset();
   }
 
-  deleteProject(project: any, event: Event): void {
+  deleteProject(project: Project, event: Event): void {
     event.stopPropagation();
     if (!confirm(`Delete "${project.name}" and all of its tasks?`)) return;
 
@@ -169,12 +170,12 @@ export class ProjectsComponent implements OnInit {
         this.successMessage = 'Project deleted successfully.';
         this.loadProjects();
       },
-      error: (error) => this.errorMessage = error.error?.message || 'Failed to delete project'
+      error: (error: any) => this.errorMessage = error.error?.message || 'Failed to delete project'
     });
   }
 
   /** Returns members NOT yet assigned to the selected project */
-  getAvailableMembers(): any[] {
+  getAvailableMembers(): ProjectMember[] {
     if (!this.selectedProjectId) return this.members;
     const assignedIds = this.projectMembers.map(m => m.id);
     return this.members.filter(m => !assignedIds.includes(m.id));

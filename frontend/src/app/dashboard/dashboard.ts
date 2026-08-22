@@ -1,6 +1,7 @@
-import { Component, OnInit, AfterViewInit, ElementRef, ViewChild } from '@angular/core';
+import { Component, OnInit, OnDestroy, AfterViewInit, ElementRef, ViewChild } from '@angular/core';
 import { AuthService } from '../services/auth';
-import { DashboardService, DashboardStats } from '../services/dashboard';
+import { DashboardService } from '../services/dashboard';
+import { DashboardStats, User } from '../models/models';
 import { Chart, registerables } from 'chart.js';
 
 Chart.register(...registerables);
@@ -12,7 +13,7 @@ Chart.register(...registerables);
   templateUrl: './dashboard.html',
   styleUrl: './dashboard.css'
 })
-export class DashboardComponent implements OnInit, AfterViewInit {
+export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
 
   @ViewChild('statusChart') statusChartRef!: ElementRef;
   @ViewChild('progressChart') progressChartRef!: ElementRef;
@@ -22,7 +23,7 @@ export class DashboardComponent implements OnInit, AfterViewInit {
     private dashboardService: DashboardService
   ) {}
 
-  get currentUser(): any {
+  get currentUser(): User | null {
     return this.authService.getCurrentUser();
   }
 
@@ -45,6 +46,18 @@ export class DashboardComponent implements OnInit, AfterViewInit {
     // Charts will be created after stats load
   }
 
+  ngOnDestroy(): void {
+    // Destroy charts to prevent memory leaks when navigating away
+    if (this.statusChart) {
+      this.statusChart.destroy();
+      this.statusChart = null;
+    }
+    if (this.progressChart) {
+      this.progressChart.destroy();
+      this.progressChart = null;
+    }
+  }
+
   loadStats(): void {
     this.loading = true;
     this.errorMessage = '';
@@ -55,7 +68,7 @@ export class DashboardComponent implements OnInit, AfterViewInit {
         this.loading = false;
         setTimeout(() => this.createCharts(), 100);
       },
-      error: (error) => {
+      error: (error: any) => {
         this.loading = false;
         this.errorMessage = error.error?.message || 'Failed to load dashboard statistics. Please try again.';
         console.error('ERROR loading dashboard stats:', error);
@@ -70,12 +83,23 @@ export class DashboardComponent implements OnInit, AfterViewInit {
   createCharts(): void {
     if (!this.stats) return;
 
-    // Destroy existing charts
-    if (this.statusChart) this.statusChart.destroy();
-    if (this.progressChart) this.progressChart.destroy();
+    // Destroy existing charts (prevents duplicate charts on refresh)
+    if (this.statusChart) {
+      this.statusChart.destroy();
+      this.statusChart = null;
+    }
+    if (this.progressChart) {
+      this.progressChart.destroy();
+      this.progressChart = null;
+    }
 
-    // Status distribution chart (Doughnut)
-    if (this.statusChartRef) {
+    const hasData =
+      this.stats.totalTasks > 0 ||
+      this.stats.totalProjects > 0 ||
+      this.stats.totalEmployees > 0;
+
+    // Status distribution chart (Doughnut) — only render if there is data
+    if (this.statusChartRef && hasData) {
       this.statusChart = new Chart(this.statusChartRef.nativeElement, {
         type: 'doughnut',
         data: {
@@ -96,8 +120,8 @@ export class DashboardComponent implements OnInit, AfterViewInit {
       });
     }
 
-    // Progress chart (Bar)
-    if (this.progressChartRef) {
+    // Progress chart (Bar) — only render if there is data
+    if (this.progressChartRef && hasData) {
       this.progressChart = new Chart(this.progressChartRef.nativeElement, {
         type: 'bar',
         data: {

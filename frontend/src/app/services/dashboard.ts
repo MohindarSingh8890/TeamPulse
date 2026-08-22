@@ -1,14 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
-
-export interface DashboardStats {
-  totalProjects: number;
-  totalTasks: number;
-  totalPendingTasks: number;
-  totalCompletedTasks: number;
-  totalEmployees: number;
-}
+import { DashboardStats } from '../models/models';
 
 @Injectable({
   providedIn: 'root'

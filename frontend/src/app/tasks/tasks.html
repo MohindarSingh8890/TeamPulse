@@ -176,7 +176,9 @@
                   <div class="comment-header">
                     <strong>{{ comment.user_name }}</strong>
                     <span class="comment-date">{{ comment.created_at | date:'short' }}</span>
-                    <button class="btn-delete-comment" (click)="deleteComment(comment.id)">🗑</button>
+                    @if (canDeleteComment(comment)) {
+                      <button class="btn-delete-comment" (click)="deleteComment(comment.id)" title="Delete comment">🗑</button>
+                    }
                   </div>
                   <div class="comment-content">{{ comment.content }}</div>
                 </div>

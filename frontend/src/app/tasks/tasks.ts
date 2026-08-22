@@ -5,7 +5,9 @@ import { TaskService } from '../services/task';
 import { ProjectService } from '../services/project';
 import { AuthService } from '../services/auth';
 import { SocketService } from '../services/socket';
+import { CommentService } from '../services/comment';
 import { Subscription } from 'rxjs';
+import { Task, Project, ProjectMember, Comment } from '../models/models';
 
 @Component({
   selector: 'app-tasks',
@@ -16,9 +18,9 @@ import { Subscription } from 'rxjs';
 })
 export class TasksComponent implements OnInit, OnDestroy {
 
-  projects: any[] = [];
-  tasks: any[] = [];
-  members: any[] = [];
+  projects: Project[] = [];
+  tasks: Task[] = [];
+  members: ProjectMember[] = [];
   taskForm: FormGroup;
   loading: boolean = false;
   loadingData: boolean = true;
@@ -28,13 +30,13 @@ export class TasksComponent implements OnInit, OnDestroy {
   editingTaskId: number | null = null;
 
   // Kanban columns
-  todoTasks: any[] = [];
-  inProgressTasks: any[] = [];
-  doneTasks: any[] = [];
+  todoTasks: Task[] = [];
+  inProgressTasks: Task[] = [];
+  doneTasks: Task[] = [];
 
   // Comments
-  selectedTask: any = null;
-  taskComments: any[] = [];
+  selectedTask: Task | null = null;
+  taskComments: Comment[] = [];
   commentText: string = '';
   commentsLoading: boolean = false;
 
@@ -46,7 +48,8 @@ export class TasksComponent implements OnInit, OnDestroy {
     private taskService: TaskService,
     private projectService: ProjectService,
     private authService: AuthService,
-    private socketService: SocketService
+    private socketService: SocketService,
+    private commentService: CommentService
   ) {
     this.isOwner = this.authService.isOwner();
     this.taskForm = this.fb.group({
@@ -75,7 +78,7 @@ export class TasksComponent implements OnInit, OnDestroy {
 
     // Task created
     this.subscriptions.push(
-      this.socketService.taskCreated$.subscribe((task: any) => {
+      this.socketService.taskCreated$.subscribe((task: Task) => {
         if (!this.tasks.some(existingTask => existingTask.id === task.id)) {
           this.tasks.push(task);
         }
@@ -87,7 +90,7 @@ export class TasksComponent implements OnInit, OnDestroy {
 
     // Task updated
     this.subscriptions.push(
-      this.socketService.taskUpdated$.subscribe((updatedTask: any) => {
+      this.socketService.taskUpdated$.subscribe((updatedTask: Task) => {
         const index = this.tasks.findIndex(t => t.id === updatedTask.id);
         if (index !== -1) {
           this.tasks[index] = { ...this.tasks[index], ...updatedTask };
@@ -98,7 +101,7 @@ export class TasksComponent implements OnInit, OnDestroy {
 
     // Task status changed
     this.subscriptions.push(
-      this.socketService.taskStatusChanged$.subscribe((updatedTask: any) => {
+      this.socketService.taskStatusChanged$.subscribe((updatedTask: Task) => {
         const index = this.tasks.findIndex(t => t.id === updatedTask.id);
         if (index !== -1) {
           this.tasks[index] = { ...this.tasks[index], ...updatedTask };
@@ -109,7 +112,7 @@ export class TasksComponent implements OnInit, OnDestroy {
 
     // Task deleted
     this.subscriptions.push(
-      this.socketService.taskDeleted$.subscribe((data: any) => {
+      this.socketService.taskDeleted$.subscribe((data: { id: number }) => {
         this.tasks = this.tasks.filter(t => t.id !== data.id);
         this.updateKanban();
       })
@@ -117,7 +120,7 @@ export class TasksComponent implements OnInit, OnDestroy {
 
     // Comment added
     this.subscriptions.push(
-      this.socketService.commentAdded$.subscribe((comment: any) => {
+      this.socketService.commentAdded$.subscribe((comment: Comment) => {
         if (this.selectedTask && comment.task_id === this.selectedTask.id) {
           if (!this.taskComments.some(existingComment => existingComment.id === comment.id)) {
             this.taskComments.push(comment);
@@ -128,7 +131,7 @@ export class TasksComponent implements OnInit, OnDestroy {
 
     // Comment deleted
     this.subscriptions.push(
-      this.socketService.commentDeleted$.subscribe((data: any) => {
+      this.socketService.commentDeleted$.subscribe((data: { id: number }) => {
         this.taskComments = this.taskComments.filter(c => c.id !== data.id);
       })
     );
@@ -136,12 +139,12 @@ export class TasksComponent implements OnInit, OnDestroy {
 
   loadProjects(): void {
     (this.isOwner ? this.projectService.getProjects() : this.projectService.getMyProjects()).subscribe({
-      next: (data) => {
+      next: (data: Project[]) => {
         this.projects = data;
         // Join all project rooms for real-time updates
-        data.forEach((project: any) => this.socketService.joinProject(project.id));
+        data.forEach((project: Project) => this.socketService.joinProject(project.id));
       },
-      error: (error) => {
+      error: (error: any) => {
         console.error('ERROR loading projects:', error);
       }
     });
@@ -150,12 +153,12 @@ export class TasksComponent implements OnInit, OnDestroy {
   loadTasks(): void {
     this.loadingData = true;
     (this.isOwner ? this.taskService.getTasks() : this.taskService.getMyTasks()).subscribe({
-      next: (data) => {
+      next: (data: Task[]) => {
         this.tasks = data;
         this.updateKanban();
         this.loadingData = false;
       },
-      error: (error) => {
+      error: (error: any) => {
         this.loadingData = false;
         console.error('ERROR loading tasks:', error);
         this.errorMessage = error.error?.message || 'Failed to load tasks';
@@ -166,10 +169,10 @@ export class TasksComponent implements OnInit, OnDestroy {
   loadMembers(): void {
     if (!this.isOwner) return;
     this.authService.getMembers().subscribe({
-      next: (data) => {
+      next: (data: ProjectMember[]) => {
         this.members = data;
       },
-      error: (error) => {
+      error: (error: any) => {
         console.error('ERROR loading members:', error);
       }
     });
@@ -197,7 +200,7 @@ export class TasksComponent implements OnInit, OnDestroy {
       : this.taskService.createTask(title, description, Number(projectId), status, assignedTo ? Number(assignedTo) : undefined);
 
     taskRequest.subscribe({
-      next: (task) => {
+      next: (task: Task) => {
         this.loading = false;
         this.successMessage = this.editingTaskId
           ? `Task "${task.title}" updated successfully.`
@@ -206,21 +209,21 @@ export class TasksComponent implements OnInit, OnDestroy {
         this.taskForm.reset({ status: 'todo' });
         this.loadTasks();
       },
-      error: (error) => {
+      error: (error: any) => {
         this.loading = false;
         this.errorMessage = error.error?.message || 'Failed to create task';
       }
     });
   }
 
-  updateTaskStatus(task: any, newStatus: string): void {
+  updateTaskStatus(task: Task, newStatus: string): void {
     if (task.status === newStatus) return;
     this.taskService.updateTaskStatus(task.id, newStatus).subscribe({
       next: () => {
-        task.status = newStatus;
+        task.status = newStatus as Task['status'];
         this.updateKanban();
       },
-      error: (error) => {
+      error: (error: any) => {
         console.error('ERROR updating status:', error);
         this.errorMessage = error.error?.message || 'Failed to update status';
       }
@@ -234,7 +237,7 @@ export class TasksComponent implements OnInit, OnDestroy {
           this.successMessage = 'Task deleted successfully!';
           this.loadTasks();
         },
-        error: (error) => {
+        error: (error: any) => {
           this.errorMessage = error.error?.message || 'Failed to delete task';
         }
       });
@@ -242,7 +245,7 @@ export class TasksComponent implements OnInit, OnDestroy {
   }
 
   // Comment methods
-  openTaskComments(task: any): void {
+  openTaskComments(task: Task): void {
     this.selectedTask = task;
     this.commentText = '';
     this.loadComments(task.id);
@@ -255,12 +258,12 @@ export class TasksComponent implements OnInit, OnDestroy {
 
   loadComments(taskId: number): void {
     this.commentsLoading = true;
-    this.taskService.getTaskComments(taskId).subscribe({
-      next: (data) => {
+    this.commentService.getTaskComments(taskId).subscribe({
+      next: (data: Comment[]) => {
         this.taskComments = data;
         this.commentsLoading = false;
       },
-      error: (error) => {
+      error: (error: any) => {
         this.commentsLoading = false;
         console.error('ERROR loading comments:', error);
       }
@@ -270,12 +273,12 @@ export class TasksComponent implements OnInit, OnDestroy {
   addComment(): void {
     if (!this.commentText.trim() || !this.selectedTask) return;
 
-    this.taskService.addComment(this.selectedTask.id, this.commentText).subscribe({
-      next: (comment) => {
+    this.commentService.addComment(this.selectedTask.id, this.commentText).subscribe({
+      next: (comment: Comment) => {
         this.taskComments.push(comment);
         this.commentText = '';
       },
-      error: (error) => {
+      error: (error: any) => {
         console.error('ERROR adding comment:', error);
         this.errorMessage = error.error?.message || 'Failed to add comment';
       }
@@ -284,18 +287,18 @@ export class TasksComponent implements OnInit, OnDestroy {
 
   deleteComment(commentId: number): void {
     if (confirm('Delete this comment?')) {
-      this.taskService.deleteComment(commentId).subscribe({
+      this.commentService.deleteComment(commentId).subscribe({
         next: () => {
           this.taskComments = this.taskComments.filter(c => c.id !== commentId);
         },
-        error: (error) => {
+        error: (error: any) => {
           console.error('ERROR deleting comment:', error);
         }
       });
     }
   }
 
-  editTask(task: any): void {
+  editTask(task: Task): void {
     this.editingTaskId = task.id;
     this.taskForm.patchValue({
       title: task.title,
@@ -312,8 +315,9 @@ export class TasksComponent implements OnInit, OnDestroy {
     this.taskForm.reset({ status: 'todo', projectId: '', assignedTo: '' });
   }
 
-  canDeleteComment(comment: any): boolean {
-    return this.isOwner || comment.user_id === this.authService.getCurrentUser()?.id;
+  canDeleteComment(comment: Comment): boolean {
+    const currentUser = this.authService.getCurrentUser();
+    return this.isOwner || (currentUser !== null && comment.user_id === currentUser.id);
   }
 
   getProjectName(projectId: number): string {
@@ -321,16 +325,17 @@ export class TasksComponent implements OnInit, OnDestroy {
     return project ? project.name : 'Unknown Project';
   }
 
-  getMemberName(userId: number): string {
+  getMemberName(userId: number | null): string {
+    if (!userId) return 'Unassigned';
     const member = this.members.find(m => m.id === userId);
     return member ? member.name : 'Unassigned';
   }
 
-  getPriorityClass(priority: string): string {
+  getPriorityClass(priority: string | undefined): string {
     return priority ? `priority-${priority.toLowerCase()}` : '';
   }
 
-  getCategoryClass(category: string): string {
+  getCategoryClass(category: string | undefined): string {
     return category ? `category-${category.toLowerCase()}` : '';
   }
 }

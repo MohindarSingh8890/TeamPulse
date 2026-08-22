@@ -1,8 +1,9 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable, BehaviorSubject, fromEvent } from 'rxjs';
+import { Observable, BehaviorSubject } from 'rxjs';
 import { Router } from '@angular/router';
 import { tap } from 'rxjs/operators';
+import { User, AuthResponse, ProjectMember } from '../models/models';
 
 @Injectable({
   providedIn: 'root'
@@ -18,7 +19,7 @@ export class AuthService {
   // 20 minutes inactivity timeout
   private readonly SESSION_TIMEOUT_MS = 20 * 60 * 1000;
 
-  private currentUserSubject = new BehaviorSubject<any>(this.getStoredUser());
+  private currentUserSubject = new BehaviorSubject<User | null>(this.getStoredUser());
   currentUser$ = this.currentUserSubject.asObservable();
 
   private inactivityTimer: any = null;
@@ -34,20 +35,20 @@ export class AuthService {
   }
 
   // Register a new owner account
-  signup(name: string, email: string, password: string): Observable<any> {
-    return this.http.post<any>(`${this.apiUrl}/signup`, { name, email, password })
+  signup(name: string, email: string, password: string): Observable<AuthResponse> {
+    return this.http.post<AuthResponse>(`${this.apiUrl}/signup`, { name, email, password })
       .pipe(tap((res) => this.setSession(res)));
   }
 
   // Login (owner or employee)
-  login(email: string, password: string): Observable<any> {
-    return this.http.post<any>(`${this.apiUrl}/login`, { email, password })
+  login(email: string, password: string): Observable<AuthResponse> {
+    return this.http.post<AuthResponse>(`${this.apiUrl}/login`, { email, password })
       .pipe(tap((res) => this.setSession(res)));
   }
 
   // Get current user info
-  getMe(): Observable<any> {
-    return this.http.get<any>(`${this.apiUrl}/me`);
+  getMe(): Observable<{ user: User }> {
+    return this.http.get<{ user: User }>(`${this.apiUrl}/me`);
   }
 
   // Owner adds a member
@@ -56,8 +57,8 @@ export class AuthService {
   }
 
   // Owner gets all members
-  getMembers(): Observable<any[]> {
-    return this.http.get<any[]>(`${this.apiUrl}/members`);
+  getMembers(): Observable<ProjectMember[]> {
+    return this.http.get<ProjectMember[]>(`${this.apiUrl}/members`);
   }
 
   // Owner removes a member
@@ -66,7 +67,7 @@ export class AuthService {
   }
 
   // Store token, session key and user in sessionStorage
-  private setSession(authResult: any): void {
+  private setSession(authResult: AuthResponse): void {
     // Use sessionStorage so the session is cleared when browser closes
     sessionStorage.setItem(this.tokenKey, authResult.token);
     sessionStorage.setItem(this.userKey, JSON.stringify(authResult.user));
@@ -81,7 +82,7 @@ export class AuthService {
   }
 
   // Get stored user
-  private getStoredUser(): any {
+  private getStoredUser(): User | null {
     const user = sessionStorage.getItem(this.userKey);
     return user ? JSON.parse(user) : null;
   }
@@ -97,7 +98,7 @@ export class AuthService {
   }
 
   // Get current user
-  getCurrentUser(): any {
+  getCurrentUser(): User | null {
     return this.currentUserSubject.value;
   }
 
@@ -121,7 +122,23 @@ export class AuthService {
   // Check if user is owner
   isOwner(): boolean {
     const user = this.getCurrentUser();
-    return user && user.role === 'owner';
+    return user !== null && user.role === 'owner';
+  }
+
+  // Refresh the client-side session expiry to match the server's
+  // rolling 20-minute session (called after every successful API call)
+  refreshSessionExpiry(): void {
+    if (!this.getToken()) return;
+    const expiry = Date.now() + this.SESSION_TIMEOUT_MS;
+    sessionStorage.setItem(this.sessionExpiryKey, expiry.toString());
+    this.resetInactivityTimer();
+  }
+
+  // Handle a server-side session expiry (401 response):
+  // clear the local session and redirect to the login page
+  handleSessionExpired(): void {
+    this.clearSession();
+    this.router.navigate(['/login']);
   }
 
   // Logout - destroys server session and clears client session

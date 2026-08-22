@@ -14,6 +14,7 @@ export class SignupComponent {
   signupForm: FormGroup;
   errorMessage: string = '';
   loading: boolean = false;
+  passwordVisible: boolean = false;
 
   constructor(
     private fb: FormBuilder,
@@ -25,6 +26,10 @@ export class SignupComponent {
       email: ['', [Validators.required, Validators.email]],
       password: ['', [Validators.required, Validators.minLength(6)]]
     });
+  }
+
+  togglePasswordVisibility(): void {
+    this.passwordVisible = !this.passwordVisible;
   }
 
   onSubmit(): void {

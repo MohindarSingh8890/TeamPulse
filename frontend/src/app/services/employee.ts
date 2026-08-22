@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import { Employee as EmployeeModel } from '../models/models';
 
 @Injectable({
   providedIn: 'root'
@@ -11,16 +12,16 @@ export class Employee {
 
   constructor(private http: HttpClient) {}
 
-  getEmployees(): Observable<any[]> {
-    return this.http.get<any[]>(this.apiUrl);
+  getEmployees(): Observable<EmployeeModel[]> {
+    return this.http.get<EmployeeModel[]>(this.apiUrl);
   }
 
-  createEmployee(employee: any): Observable<any> {
-    return this.http.post<any>(this.apiUrl, employee);
+  createEmployee(employee: Partial<EmployeeModel>): Observable<EmployeeModel> {
+    return this.http.post<EmployeeModel>(this.apiUrl, employee);
   }
 
-  updateEmployee(id: number, employee: any): Observable<any> {
-    return this.http.put<any>(
+  updateEmployee(id: number, employee: Partial<EmployeeModel>): Observable<EmployeeModel> {
+    return this.http.put<EmployeeModel>(
       `${this.apiUrl}/${id}`,
       employee
     );
