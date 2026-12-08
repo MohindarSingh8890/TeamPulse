@@ -385,20 +385,15 @@ npm start
 
 ## 🚀 Deployment checklist
 
-The app can be deployed on separate frontend, Node API, AI API, and PostgreSQL hosts. Before building/deploying:
+The app is prepared for a Render static frontend + Node API with Neon PostgreSQL:
 
-1. Set `frontend/public/runtime-config.js`:
-   - `apiBaseUrl`: the Node API URL ending in `/api` (for example, `https://api.example.com/api`; use `/api` if the API is reverse-proxied on the same origin).
-   - `socketUrl`: the Node API origin without `/api` (for example, `https://api.example.com`).
-2. Set backend environment variables from `backend/.env.example`:
-   - `NODE_ENV=production`
-   - `JWT_SECRET`: a private random secret of at least 32 characters.
-   - `FRONTEND_URLS`: the exact frontend origin(s), comma-separated, including `https://`.
-   - `DATABASE_URL` and `DB_SSL=true` when using a hosted PostgreSQL provider.
-   - `AI_SERVICE_URL` to the deployed Python service if task AI analysis is required.
-3. Configure the frontend host to serve Angular's `index.html` for client-side routes, then run `npm run build` in `frontend/`.
-4. Configure the backend host to run `npm start` in `backend/`. It checks the database, runs pending migrations, and then starts the HTTP and Socket.io server.
-5. Use HTTPS for the frontend and API. Do not put database credentials, JWT secrets, or other private values in `runtime-config.js`.
+1. In Render, create a Blueprint from this repository's `render.yaml`.
+2. When prompted for backend secrets, set `DATABASE_URL` to the Neon pooled URL (`.env.local`) and `DATABASE_URL_UNPOOLED` to the Neon direct URL. Set `FRONTEND_URLS` to the exact HTTPS URL Render assigns to `teampulse-frontend`.
+3. Render builds the frontend with the API URL from the API service and enables Angular route fallback. The build writes `frontend/public/runtime-config.js` from Render's service URL; no API URL edit is needed after Render assigns service domains.
+4. On backend startup, `npm start` checks Neon, applies unapplied SQL migrations using the direct URL, and starts Express and Socket.io. `/health` checks the database.
+5. The Python AI service is optional: without `AI_SERVICE_URL`, task analysis uses the built-in fallback. Set `AI_SERVICE_URL` if you deploy that service separately.
+
+The local `frontend/public/runtime-config.js` retains localhost defaults for development; the Render build replaces it in its build workspace. Do not put database credentials or JWT secrets in frontend files.
 
 The Angular production build keeps the initial bundle under its 500 kB budget; Chart.js is loaded as a separate lazy chunk when the dashboard charts are needed.
 

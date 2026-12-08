@@ -1,7 +1,7 @@
 const express = require("express");
 const cors = require("cors");
 
-require("./config/db");
+const pool = require("./config/db");
 
 const userRoutes = require("./routes/userRoutes");
 const employeeRoutes = require("./routes/employeeRoutes");
@@ -28,6 +28,16 @@ app.use(express.json({ limit: "10mb" }));
 // Basic route
 app.get("/", (req, res) => {
     res.send("TeamPulse Backend Running 🚀");
+});
+
+app.get("/health", async (req, res) => {
+    try {
+        await pool.query("SELECT 1");
+        res.json({ status: "ok" });
+    } catch (error) {
+        console.error("Health check failed:", error.message);
+        res.status(503).json({ status: "unavailable" });
+    }
 });
 
 // Routes

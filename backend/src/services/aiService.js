@@ -6,7 +6,8 @@
 const axios = require("axios");
 require("dotenv").config();
 
-const AI_SERVICE_URL = process.env.AI_SERVICE_URL || "http://localhost:8000";
+const AI_SERVICE_URL = process.env.AI_SERVICE_URL ||
+    (process.env.NODE_ENV === "production" ? "" : "http://localhost:8000");
 
 /**
  * Analyze a task description using the Python AI service.
@@ -14,6 +15,10 @@ const AI_SERVICE_URL = process.env.AI_SERVICE_URL || "http://localhost:8000";
  * Falls back gracefully if the AI service is unavailable.
  */
 const analyzeTask = async (title, description) => {
+    if (!AI_SERVICE_URL) {
+        return fallbackAnalysis(title, description);
+    }
+
     try {
         const response = await axios.post(`${AI_SERVICE_URL}/analyze`, {
             title: title || "",
