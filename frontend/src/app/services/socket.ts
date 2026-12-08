@@ -8,6 +8,7 @@ import { io, Socket } from 'socket.io-client';
 import { AuthService } from './auth';
 import { Observable, Subject } from 'rxjs';
 import { Task, Comment } from '../models/models';
+import { SOCKET_URL } from '../config/api-config';
 
 @Injectable({
   providedIn: 'root'
@@ -55,7 +56,7 @@ export class SocketService {
 
     if (!token || !sessionKey) return;
 
-    this.socket = io('http://localhost:5000', {
+    this.socket = io(SOCKET_URL, {
       auth: { token, sessionKey }
     });
 

@@ -26,3 +26,6 @@ env/
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/
+.neon
+node_modules/
+.env.local

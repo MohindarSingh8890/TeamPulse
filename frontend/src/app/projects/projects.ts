@@ -1,4 +1,4 @@
-import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef, ElementRef, ViewChild } from '@angular/core';
 import { FormsModule, FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ProjectService } from '../services/project';
 import { AuthService } from '../services/auth';
@@ -16,6 +16,7 @@ export class ProjectsComponent implements OnInit {
   projects: Project[] = [];
   members: ProjectMember[] = [];
   projectMembers: ProjectMember[] = [];
+  selectedProject: Project | null = null;
   selectedProjectId: number | null = null;
   projectForm: FormGroup;
   loading: boolean = false;
@@ -26,6 +27,8 @@ export class ProjectsComponent implements OnInit {
 
   // Bound to the member select dropdown via ngModel
   memberSelectValue: any = '';
+
+  @ViewChild('projectDialog') private projectDialog!: ElementRef<HTMLDialogElement>;
 
   constructor(
     private fb: FormBuilder,
@@ -108,19 +111,47 @@ export class ProjectsComponent implements OnInit {
   }
 
   selectProject(project: Project): void {
+    this.selectedProject = project;
     this.selectedProjectId = project.id;
     this.memberSelectValue = '';
-    this.loadProjectMembers(project.id);
+    this.projectMembers = [];
+    this.errorMessage = '';
+    this.successMessage = '';
+    this.projectDialog.nativeElement.showModal();
+    if (this.isOwner) {
+      this.loadProjectMembers(project.id);
+    }
+  }
+
+  closeProjectDetails(): void {
+    this.projectDialog.nativeElement.close();
+  }
+
+  onProjectDialogClick(event: MouseEvent): void {
+    if (event.target === this.projectDialog.nativeElement) {
+      this.closeProjectDetails();
+    }
+  }
+
+  onProjectDialogClosed(): void {
+    this.selectedProject = null;
+    this.selectedProjectId = null;
+    this.projectMembers = [];
   }
 
   loadProjectMembers(projectId: number): void {
     this.projectService.getProjectMembers(projectId).subscribe({
       next: (data: ProjectMember[]) => {
-        this.projectMembers = data;
+        if (this.selectedProjectId === projectId) {
+          this.projectMembers = data;
+        }
         this.cdr.markForCheck();
       },
       error: (error: any) => {
-        console.error('ERROR:', error);
+        if (this.selectedProjectId === projectId) {
+          this.errorMessage = error.error?.message || 'Failed to load project members';
+          this.cdr.markForCheck();
+        }
       }
     });
   }
@@ -128,6 +159,8 @@ export class ProjectsComponent implements OnInit {
   assignMember(projectId: number): void {
     const userId = parseInt(this.memberSelectValue, 10);
     if (!userId) return;
+    this.errorMessage = '';
+    this.successMessage = '';
     this.projectService.assignMemberToProject(projectId, userId).subscribe({
       next: () => {
         this.successMessage = 'Member assigned to project!';
@@ -144,6 +177,8 @@ export class ProjectsComponent implements OnInit {
 
   removeMemberFromProject(projectId: number, userId: number): void {
     if (confirm('Remove this member from the project?')) {
+      this.errorMessage = '';
+      this.successMessage = '';
       this.projectService.removeMemberFromProject(projectId, userId).subscribe({
         next: () => {
           this.successMessage = 'Member removed from project.';

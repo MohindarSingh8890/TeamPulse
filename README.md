@@ -309,19 +309,22 @@ node src/config/migrations/runMigrations.js
 ```
 This creates all tables: `users`, `employees`, `projects`, `project_members`, `tasks`, `sessions`.
 
-> **Note**: Create a `.env` file in `backend/` from `.env.example`:
+> **Note**: Create a `.env` file in `backend/` from `.env.example`. For local PostgreSQL:
 ```env
 DB_HOST=localhost
 DB_USER=postgres
 DB_PASSWORD=yourpassword
 DB_NAME=teampulse
 DB_PORT=5432
-JWT_SECRET=supersecretjwtkey
+JWT_SECRET=replace_with_a_random_secret_at_least_32_characters_long
 JWT_EXPIRES_IN=7d
 PORT=5000
 AI_SERVICE_URL=http://localhost:8000
 FRONTEND_URL=http://localhost:4200
 ```
+
+For hosted PostgreSQL, set `DATABASE_URL` and `DB_SSL=true` instead of the individual `DB_*` values.
+Neon CLI credentials stored in the repository-root `.env.local` are also loaded by the backend; `.env.local` is git-ignored.
 
 ### 2. Backend
 ```bash
@@ -331,7 +334,7 @@ npm run dev
 # Server runs on http://localhost:5000
 ```
 
-### 3. AI Service (TODO — not yet implemented)
+### 3. AI Service
 ```bash
 cd ai-service
 pip install -r requirements.txt
@@ -377,19 +380,27 @@ npm start
 5. **Comments feature** — DB table + migration + controller + routes + frontend component.
 6. **Dashboard charts** — Chart.js integration with task status distribution data.
 7. **Frontend TypeScript models** — define shared interfaces in `models/`.
-8. **`.env.example`** — add template for all environment variables.
-9. **Frontend environment config** — use `environment.ts` instead of hardcoded `localhost:5000`.
 
 ---
 
-## 📄 License & Deployment
+## 🚀 Deployment checklist
 
-**Local dev**: Everything runs on `localhost` (Postgres local, backend 5000, AI service 8000, frontend 4200).
+The app can be deployed on separate frontend, Node API, AI API, and PostgreSQL hosts. Before building/deploying:
 
-**Free-tier deployment** (optional, future):
-- Angular → Vercel / Netlify
-- Node.js + Python → Render
-- PostgreSQL → Neon.tech / Supabase
+1. Set `frontend/public/runtime-config.js`:
+   - `apiBaseUrl`: the Node API URL ending in `/api` (for example, `https://api.example.com/api`; use `/api` if the API is reverse-proxied on the same origin).
+   - `socketUrl`: the Node API origin without `/api` (for example, `https://api.example.com`).
+2. Set backend environment variables from `backend/.env.example`:
+   - `NODE_ENV=production`
+   - `JWT_SECRET`: a private random secret of at least 32 characters.
+   - `FRONTEND_URLS`: the exact frontend origin(s), comma-separated, including `https://`.
+   - `DATABASE_URL` and `DB_SSL=true` when using a hosted PostgreSQL provider.
+   - `AI_SERVICE_URL` to the deployed Python service if task AI analysis is required.
+3. Configure the frontend host to serve Angular's `index.html` for client-side routes, then run `npm run build` in `frontend/`.
+4. Configure the backend host to run `npm start` in `backend/`. It checks the database, runs pending migrations, and then starts the HTTP and Socket.io server.
+5. Use HTTPS for the frontend and API. Do not put database credentials, JWT secrets, or other private values in `runtime-config.js`.
+
+The Angular production build keeps the initial bundle under its 500 kB budget; Chart.js is loaded as a separate lazy chunk when the dashboard charts are needed.
 
 ---
 

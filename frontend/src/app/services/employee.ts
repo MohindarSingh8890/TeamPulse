@@ -2,13 +2,14 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { Employee as EmployeeModel } from '../models/models';
+import { API_BASE_URL } from '../config/api-config';
 
 @Injectable({
   providedIn: 'root'
 })
 export class Employee {
 
-  private apiUrl = 'http://localhost:5000/api/employees';
+  private apiUrl = `${API_BASE_URL}/employees`;
 
   constructor(private http: HttpClient) {}
 

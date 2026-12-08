@@ -2,9 +2,7 @@ import { Component, OnInit, OnDestroy, AfterViewInit, ChangeDetectorRef, Element
 import { AuthService } from '../services/auth';
 import { DashboardService } from '../services/dashboard';
 import { DashboardStats, User } from '../models/models';
-import { Chart, registerables } from 'chart.js';
-
-Chart.register(...registerables);
+import type { Chart as ChartInstance } from 'chart.js';
 
 @Component({
   selector: 'app-dashboard',
@@ -38,8 +36,12 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
   loading: boolean = true;
   errorMessage: string = '';
 
-  private statusChart: Chart | null = null;
-  private progressChart: Chart | null = null;
+  private statusChart: ChartInstance | null = null;
+  private progressChart: ChartInstance | null = null;
+  private chartsRegistered = false;
+  private destroyed = false;
+  private chartTimer: ReturnType<typeof setTimeout> | null = null;
+  private chartGeneration = 0;
 
   ngOnInit(): void {
     this.loadStats();
@@ -50,6 +52,13 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    this.destroyed = true;
+    this.chartGeneration++;
+    if (this.chartTimer) {
+      clearTimeout(this.chartTimer);
+      this.chartTimer = null;
+    }
+
     // Destroy charts to prevent memory leaks when navigating away
     if (this.statusChart) {
       this.statusChart.destroy();
@@ -71,7 +80,10 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
         this.loading = false;
         // Notify the zoneless scheduler so the UI reflects the new data
         this.cdr.markForCheck();
-        setTimeout(() => this.createCharts(), 100);
+        this.chartTimer = setTimeout(() => {
+          this.chartTimer = null;
+          void this.createCharts();
+        }, 100);
       },
       error: (error: any) => {
         this.loading = false;
@@ -86,8 +98,28 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
     this.loadStats();
   }
 
-  createCharts(): void {
+  async createCharts(): Promise<void> {
     if (!this.stats) return;
+
+    const generation = ++this.chartGeneration;
+    let chartLibrary: typeof import('chart.js');
+    try {
+      chartLibrary = await import('chart.js');
+    } catch (error) {
+      if (this.destroyed) return;
+      console.error('ERROR loading dashboard charts:', error);
+      this.errorMessage = 'Dashboard charts could not be loaded. Please try refreshing.';
+      this.cdr.markForCheck();
+      return;
+    }
+
+    if (this.destroyed || generation !== this.chartGeneration || !this.stats) return;
+
+    const { Chart, registerables } = chartLibrary;
+    if (!this.chartsRegistered) {
+      Chart.register(...registerables);
+      this.chartsRegistered = true;
+    }
 
     // Destroy existing charts (prevents duplicate charts on refresh)
     if (this.statusChart) {

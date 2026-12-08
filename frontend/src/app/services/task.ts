@@ -2,13 +2,14 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { Task, Comment } from '../models/models';
+import { API_BASE_URL } from '../config/api-config';
 
 @Injectable({
   providedIn: 'root'
 })
 export class TaskService {
 
-  private apiUrl = 'http://localhost:5000/api/tasks';
+  private apiUrl = `${API_BASE_URL}/tasks`;
 
   constructor(private http: HttpClient) {}
 
@@ -21,7 +22,7 @@ export class TaskService {
   }
 
   getProjectTasks(projectId: number): Observable<Task[]> {
-    return this.http.get<Task[]>(`http://localhost:5000/api/projects/${projectId}/tasks`);
+    return this.http.get<Task[]>(`${API_BASE_URL}/projects/${projectId}/tasks`);
   }
 
   createTask(title: string, description: string, projectId: number, status = 'todo', assignedTo?: number): Observable<Task> {
@@ -54,6 +55,6 @@ export class TaskService {
   }
 
   deleteComment(commentId: number): Observable<any> {
-    return this.http.delete<any>(`http://localhost:5000/api/comments/${commentId}`);
+    return this.http.delete<any>(`${API_BASE_URL}/comments/${commentId}`);
   }
 }

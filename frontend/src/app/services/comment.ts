@@ -2,13 +2,14 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { Comment } from '../models/models';
+import { API_BASE_URL } from '../config/api-config';
 
 @Injectable({
   providedIn: 'root'
 })
 export class CommentService {
 
-  private apiUrl = 'http://localhost:5000/api';
+  private apiUrl = API_BASE_URL;
 
   constructor(private http: HttpClient) {}
 

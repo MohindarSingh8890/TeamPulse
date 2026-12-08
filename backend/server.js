@@ -1,17 +1,20 @@
-const app = require("./src/app");
-const { runMigrations } = require("./src/config/migrations/runMigrations");
-const { initSocketIo } = require("./src/utils/socketManager");
-const { Pool } = require("pg");
 require("dotenv").config();
 
-// Database connection pool
-const pool = new Pool({
-    host: process.env.DB_HOST,
-    user: process.env.DB_USER,
-    password: process.env.DB_PASSWORD,
-    database: process.env.DB_NAME,
-    port: process.env.DB_PORT ? parseInt(process.env.DB_PORT) : 5432
-});
+const app = require("./src/app");
+const pool = require("./src/config/db");
+const { allowedOrigins } = require("./src/config/corsConfig");
+const { runMigrations } = require("./src/config/migrations/runMigrations");
+const { initSocketIo } = require("./src/utils/socketManager");
+
+if (!process.env.JWT_SECRET) {
+    throw new Error("JWT_SECRET must be configured.");
+}
+if (process.env.NODE_ENV === "production" && process.env.JWT_SECRET.length < 32) {
+    throw new Error("JWT_SECRET must be at least 32 characters in production.");
+}
+if (process.env.NODE_ENV === "production" && allowedOrigins.length === 0) {
+    throw new Error("Set FRONTEND_URLS to the deployed frontend origin in production.");
+}
 
 (async () => {
     try {

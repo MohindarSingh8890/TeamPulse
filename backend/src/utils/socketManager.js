@@ -7,7 +7,7 @@
 const { Server } = require("socket.io");
 const jwt = require("jsonwebtoken");
 const pool = require("../config/db");
-require("dotenv").config();
+const { allowedOrigins } = require("../config/corsConfig");
 
 let io = null;
 
@@ -20,7 +20,7 @@ let io = null;
 const initSocketIo = (server) => {
     io = new Server(server, {
         cors: {
-            origin: process.env.FRONTEND_URL || "http://localhost:4200",
+            origin: allowedOrigins,
             methods: ["GET", "POST", "PUT", "PATCH", "DELETE"],
             credentials: true
         }

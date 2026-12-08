@@ -4,13 +4,14 @@ import { Observable, BehaviorSubject } from 'rxjs';
 import { Router } from '@angular/router';
 import { tap } from 'rxjs/operators';
 import { User, AuthResponse, ProjectMember } from '../models/models';
+import { API_BASE_URL } from '../config/api-config';
 
 @Injectable({
   providedIn: 'root'
 })
 export class AuthService {
 
-  private apiUrl = 'http://localhost:5000/api/auth';
+  private apiUrl = `${API_BASE_URL}/auth`;
   private tokenKey = 'teampulse_token';
   private userKey = 'teampulse_user';
   private sessionKeyKey = 'teampulse_session_key';
